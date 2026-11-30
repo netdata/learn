@@ -1176,6 +1176,8 @@
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-virtual-machine
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_virtual_machine_scale_set.md
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-virtual-machine-scale-set
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_virtual_wan_site-to-site_vpn_gateway.md
+  learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-virtual-wan-site-to-site-vpn-gateway
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_vpn_gateway.md
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-vpn-gateway
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/beanstalk/README.md
