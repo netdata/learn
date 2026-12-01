@@ -25,6 +25,9 @@ Facts:
   suffix. It does not look for other redirect sources under the wildcard's target prefix.
 - If ingest renames a page under `/docs/network-performance-monitoring/snmp-traps/`, the generator
   adds a redirect from the old name; the old `/docs/snmp-traps/...` alias then takes two hops.
+- The gap already exists on master: children of the escaped notifications wildcard
+  (`/docs/alerts-&amp;-notifications/*`), such as `configure-health-alerts`, reach a second redirect.
+  SOW-0002 added an exact exception for the one child its batch made reachable.
 - The same-site link job (SOW-0003) would report a rendered link that ended on a missing page, but
   not a working two-hop chain.
 

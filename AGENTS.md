@@ -282,8 +282,10 @@ Output/reference skills: none.
   Yarn 1 with the committed `yarn.lock`: `yarn install --frozen-lockfile`.
 - Production build with every post-build gate: `npm run build:netlify` (git history check,
   Docusaurus build, `scripts/run-post-build-gates.mjs`, non-production headers).
-- Unit tests: `npx vitest run` (redirect and link gates: `npx vitest run src/seo`); full suite with
-  the node test runners: `npm run test:run`.
+- Unit tests: `npx vitest run` (redirect and link gates: `npx vitest run src/seo`); vitest plus the
+  node test runners: `npm run test:run`. The standalone link checker has its own dependencies and
+  tests: `npm ci --prefix scripts/link-integrity --ignore-scripts` then
+  `node --test tests/link_integrity.test.mjs`.
 - Ingest tests (Python, pinned in `.learn_environment/ingest-requirements.txt`): run `pytest` from
   `ingest/`.
 - Redirect rules: hand-maintained rules live in `static.toml`; the static section of `netlify.toml`

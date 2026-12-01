@@ -32,14 +32,16 @@ Do not use this skill for:
   `# section: static << START` and `# section: static << END`) must be identical to it; edit both.
 - Netlify applies the first matching rule. A wildcard placed before an exact rule it matches makes
   that rule dead, and the verifier fails with "shadowed by wildcard".
-- When a static wildcard covers a generated rule and the wildcard's expanded target equals the
-  generated target, the ingest generator drops the generated rule; if the targets differ it raises
+- When a static wildcard whose destination ends in `:splat` covers a generated rule and the
+  wildcard's expanded target equals the generated target, the ingest generator drops the generated rule; if the targets differ it raises
   an error (`ingest/autogenerateRedirects.py`, `write_netlify_config`). Until the next ingest,
   remove the covered generated rule from `netlify.toml` yourself (or regenerate with the script's
   `--refresh-current` path), or the verifier reports the shadowing (SOW-0002).
-- The verifier rejects chains, targets that do not render, sources that shadow rendered routes, and
+- The verifier rejects exact-rule chains, targets that do not render, sources that shadow rendered routes, and
   returned retired wildcards (`retired_wildcard_sources`). Relocated sections (`network_flows`,
-  `snmp_traps`) pin their full pre-move inventory in the policy.
+  `snmp_traps`) pin their full pre-move inventory in the policy. For wildcards it probes the pinned
+  routes and one synthetic suffix only, so it does not see a wildcard child that lands on another
+  rule's source (a two-hop chain); check those overlaps by hand (SOW-0004).
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
 - The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.

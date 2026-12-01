@@ -24,6 +24,7 @@ import {
   redirectMatches,
   resolvePublicDestination,
   runWithLimits,
+  validateInventory,
   validatePolicy,
 } from '../scripts/link-integrity/check.mjs';
 
@@ -209,6 +210,42 @@ test('applies the first matching redirect rule, as Netlify does', () => {
     {from: '/section/*', to: '/'},
   ];
   assert.deepEqual(checkSameSite(subject).findings.map((item) => item.resolved_path), ['/missing']);
+});
+
+test('matches exact redirect rules with or without a trailing slash, as Netlify does', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/old-page/',
+    'https://www.netdata.cloud/other-page',
+  ]});
+  subject.redirect_rules = [
+    {from: '/old-page', to: '/'},
+    {from: '/other-page/', to: '/'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 2, findings: []});
+});
+
+test('keeps encoded reserved characters in a wildcard capture as path data', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
+  subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});
+  subject.redirect_rules = [{from: '/moved/*', to: '/new/:splat'}];
+  assert.deepEqual(checkSameSite(subject).findings.map((item) => [item.kind, item.resolved_path]), [
+    ['missing-path', '/new/page?typo'],
+  ]);
+});
+
+test('uses the destination fragment of a redirect rule when it has one', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/anchor-move']});
+  subject.redirect_rules = [{from: '/anchor-move', to: '/#absent'}];
+  assert.deepEqual(checkSameSite(subject).findings.map((item) => [item.kind, item.fragment]), [
+    ['missing-fragment', 'absent'],
+  ]);
+});
+
+test('advisory consumers accept inventories without redirect rules; the same-site check does not', () => {
+  const legacy = inventory();
+  delete legacy.redirect_rules;
+  assert.doesNotThrow(() => validateInventory(legacy));
+  assert.throws(() => checkSameSite(legacy), /redirect_rules/);
 });
 
 test('accepts browser text directives without weakening ordinary fragment checks', () => {

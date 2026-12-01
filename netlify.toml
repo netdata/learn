@@ -1326,6 +1326,12 @@
   from="/docs/alerts-&amp;-notifications"
   to="/docs/alerts-&-notifications"
 
+# Exact exception ahead of the escaped wildcard below, so this former page reaches its reference
+# in one hop instead of passing through the decoded alias (2026-12-01).
+[[redirects]]
+  from="/docs/alerts-&amp;-notifications/notifications/agent-alert-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
+
 [[redirects]]
   from="/docs/alerts-&amp;-notifications/*"
   to="/docs/alerts-&-notifications/:splat"
@@ -1896,7 +1902,7 @@
 
 [[redirects]]
   from="/docs/alerts-&-notifications/notifications/agent-alert-notifications"
-  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
 
 [[redirects]]
   from="/docs/alerts-and-notifications/alert-configuration-reference"

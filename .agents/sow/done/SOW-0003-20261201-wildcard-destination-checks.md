@@ -110,8 +110,8 @@ Validation plan:
 
 Artifact impact plan:
 
-- `AGENTS.md`: unchanged; its link integrity contract already requires same-site links to resolve
-  to an existing rendered path and fragment.
+- `AGENTS.md`: link integrity contract unchanged (it already requires same-site links to resolve to
+  an existing rendered path and fragment); commands section names the checker's tests.
 - Runtime project skills: `project-redirects` names the new check.
 - Specs, end-user/operator docs and skills: unaffected; CI-internal behavior.
 
@@ -122,7 +122,15 @@ Open decisions:
 ## Implications And Decisions
 
 1. User decision (2026-12-01): fix the same-site checker in this pull request.
-2. The graph verifier's related gap (a page renamed under a wildcard's target prefix makes the
+2. Review fixes (2026-12-01): exact rules match with or without a trailing slash, as Netlify does;
+   wildcard captures stay decoded path data and are never re-parsed as a URL, so an encoded `?` in
+   a link cannot drop part of its path; a destination fragment on a rule replaces the link's
+   fragment; patterns compile once per inventory, sharing one grammar with `redirectMatches`.
+3. Inventory contract: `redirect_rules` is optional in `validateInventory`, so the advisory
+   cross-site and third-party jobs still accept inventories built before this change; only the
+   same-site check requires it and fails with a clear message without it. The schema identifier
+   stays `netdata-rendered-link-inventory-v1` because the change only adds a field.
+4. The graph verifier's related gap (a page renamed under a wildcard's target prefix makes the
    wildcard alias take two hops) was not part of that decision; it is tracked in SOW-0004.
 
 ## Plan
@@ -141,9 +149,11 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- `tests/link_integrity.test.mjs`: 22 pass, including the new cases: a wildcard to a missing page
+- `tests/link_integrity.test.mjs`: 26 pass, including the new cases: a wildcard to a missing page
   (reported with its final path), a redirect whose target lacks the fragment, a two-hop chain that
-  ends on a page, a cycle, a redirect to another host, and first-match ordering.
+  ends on a page, a cycle, a redirect to another host, first-match ordering, trailing-slash
+  matching of exact rules, an encoded `?` inside a wildcard capture, a destination fragment on a
+  rule, and an inventory without `redirect_rules`.
 - Full `npm run build:netlify` output: inventory of 2,047 HTML files; same-site job
   `checked=50157 failures=0`.
 
@@ -161,8 +171,8 @@ Reviewer findings:
 
 Same-failure search:
 
-- `redirect_sources` is the only existence shortcut in `checkSameSite`; the cross-site and
-  third-party jobs do not use redirect rules.
+- Before this change, matching `redirect_sources` was the only existence shortcut in
+  `checkSameSite`; it is gone. The cross-site and third-party jobs do not use redirect rules.
 
 Sensitive data gate:
 
@@ -170,7 +180,7 @@ Sensitive data gate:
 
 Artifact maintenance gate:
 
-- AGENTS.md: unchanged, as planned.
+- AGENTS.md: the commands section now names the standalone checker's install and test commands.
 - Runtime project skills: `project-redirects` updated.
 - Specs: none; CI-internal behavior already required by the link integrity contract in `AGENTS.md`.
 - End-user/operator docs: unaffected; no published page changes.

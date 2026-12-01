@@ -158,8 +158,9 @@ As in the Pre-Implementation Gate.
 
 ### 2026-12-01
 
-- Added 381 exact rules (9 backlinks, 68 former pages, 302 `/docs/agent/` paths, 2 favicon), 4
-  `&amp;` rules and the SNMP Traps wildcard; removed the one generated rule it covers.
+- Added 381 exact rules (9 backlinks, 68 former pages, 302 `/docs/agent/` paths, 2 favicon), 5
+  `&amp;` rules (4 for authentication, 1 notifications exception from the fourth review round) and
+  the SNMP Traps wildcard; removed the one generated rule it covers.
 - Generalised the section-move check in `scripts/verify-redirect-graph.js`; review fix: uniqueness is
   checked on normalised full source paths.
 
@@ -169,7 +170,7 @@ Acceptance criteria evidence:
 
 - Deploy preview of the pull request at commit `2608c619e` (rules unchanged after it): 406 checks (381 new exact rules, 8 `&amp;` paths, 17 SNMP
   Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
-- Build gates: 4,318 redirects verified, 60 historical routes of relocated sections, rendered links
+- Build gates: 4,319 redirects verified, 60 historical routes of relocated sections, rendered links
   clean, site gate clean against its baseline.
 
 Tests or equivalent validation:
@@ -220,6 +221,12 @@ Reviewer findings:
   the old ISC BIND page stays on Collecting Metrics (Learn has no BIND collector page; the go.d
   plugin page only lists the module with a source link); the Netdata Web Client guide stays on
   Supported AI Clients, whose stale listing is an upstream docs defect.
+- Fourth round (P2): the decoded `agent-alert-notifications` alias now goes to the Agent
+  Notifications Reference, like the older `alerts-and-notifications` spelling, and an exact rule for
+  its `&amp;` spelling sits ahead of the escaped notifications wildcard, which would otherwise have
+  sent it through two hops.
+- Fourth round, outside this SOW: other children of the escaped notifications wildcard already
+  reach two hops on master (for example `configure-health-alerts`); recorded in SOW-0004.
 - Second round, not changed here: the audit script, copied unchanged apart from the scan list from
   the bootstrap skill, can report a clean verdict when a scan cannot read a file, when a runtime
   skill lacks `SKILL.md`, and counts the template's empty Regression Log heading; reported to the
@@ -281,11 +288,11 @@ Follow-up mapping:
 - Audit script weaknesses (unreadable files counted as clean, missing runtime `SKILL.md` not failing
   the verdict, the template's Regression Log heading counted as a regression, nested `AGENTS.md`
   not content-scanned): rejected for this repository, because `.agents/sow/audit.sh` is the shared
-  bootstrap skill's audit; by user decision (2026-12-01) the fix is tracked as a pending SOW in the
-  repository that maintains that skill.
+  bootstrap skill's audit; by user decision (2026-12-01) the fix is tracked as a pending SOW
+  (SOW-0164) in the repository that maintains that skill.
 - Supported AI Clients still lists the retired Netdata Web Client: rejected here, because the page
-  is generated from netdata/netdata docs; by user decision (2026-12-01) it is fixed by a pull request
-  to netdata/netdata.
+  is generated from netdata/netdata docs; by user decision (2026-12-01) it is fixed by
+  netdata/netdata#25108.
 
 ## Outcome
 
@@ -297,4 +304,4 @@ Dead Learn URLs with backlinks or recurring requests now land on their current p
 
 ## Followup
 
-- None in this repository.
+- SOW-0004 (pending): wildcard aliases that land on another rule's source.
