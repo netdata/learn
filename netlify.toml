@@ -1822,7 +1822,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/checks.plugin"
-  to="/docs/developer-and-contributor-corner"
+  to="/docs/netdata-agent/configuration/daemon"
 
 [[redirects]]
   from="/docs/agent/collectors/go.d.plugin/agent"
@@ -1846,7 +1846,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/node.d.plugin/fronius"
-  to="/docs/collecting-metrics"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors"
 
 [[redirects]]
   from="/docs/agent/collectors/node.d.plugin/named"
@@ -1858,7 +1858,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/node.d.plugin/stiebeleltron"
-  to="/docs/collecting-metrics"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors"
 
 [[redirects]]
   from="/docs/agent/collectors/python.d.plugin/logind"
@@ -1874,7 +1874,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/python.d.plugin/retroshare"
-  to="/docs/collecting-metrics"
+  to="/docs/collecting-metrics/collectors/applications"
 
 [[redirects]]
   from="/docs/agent/database/engine/metadata_log"
@@ -1942,7 +1942,7 @@
 
 [[redirects]]
   from="/docs/collecting-metrics/applications/zabbix-preprocessing"
-  to="/docs/collecting-metrics"
+  to="/docs/collecting-metrics/collectors/applications"
 
 [[redirects]]
   from="/docs/collecting-metrics/blockchain-servers/energi-core-wallet"

@@ -217,7 +217,7 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph({...options(), policyPath})).toThrow(/exactly 18 unique routes/);
   });
 
-  it('accepts an exact override ahead of a section wildcard for a renamed pinned page', async () => {
+  it('accepts an exact override for a renamed pinned page and rejects one that replaces a live page', async () => {
     const override = (target) => (text) => text.replace(
       '[[redirects]]\n  from="/docs/snmp-traps/*"',
       `[[redirects]]\n  from="/docs/snmp-traps/quick-start"\n  to="${target}"\n\n[[redirects]]\n  from="/docs/snmp-traps/*"`,
@@ -235,10 +235,15 @@ describe('Netlify redirect graph gate', () => {
       expect(netlifyText).not.toBe(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
       return {...options(await write('netlify.toml', netlifyText)), staticPath: await write('static.toml', staticText)};
     };
-    const accepted = await variant('/docs/network-performance-monitoring/snmp-traps/installation');
-    expect(() => verifyRedirectGraph(accepted)).not.toThrow();
-    const rejected = await variant('/docs/network-performance-monitoring/snmp-traps/no-such-page');
-    expect(() => verifyRedirectGraph(rejected)).toThrow(/does not render|override is not terminal/);
+    // A later ingest renamed Quick Start to Getting Started: the relocated page no longer renders.
+    const relocated = '/docs/network-performance-monitoring/snmp-traps/quick-start';
+    const renamed = new Set([...publishedRoutes].filter((route) => route !== relocated));
+    renamed.add('/docs/network-performance-monitoring/snmp-traps/getting-started');
+    const rename = await variant('/docs/network-performance-monitoring/snmp-traps/getting-started');
+    expect(() => verifyRedirectGraph({...rename, publishedRoutes: renamed})).not.toThrow();
+    // While Quick Start still renders, an override to another page is rejected.
+    const live = await variant('/docs/network-performance-monitoring/snmp-traps/installation');
+    expect(() => verifyRedirectGraph(live)).toThrow(/override replaces a live page/);
   }, 15000);
 
   it('rejects an earlier wildcard that shadows a later exact rule', async () => {

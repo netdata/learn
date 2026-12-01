@@ -154,14 +154,15 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- `tests/link_integrity.test.mjs` (as of the commit that closes the round-5 review fixes): 30 pass,
+- `tests/link_integrity.test.mjs` (as of the commit that closes the sixth-review fixes): 32 pass,
   including the new cases: a wildcard to a missing page
   (reported with its final path), a redirect whose target lacks the fragment, a two-hop chain that
   ends on a page, a cycle, a redirect to another host, first-match ordering, trailing-slash
   matching of exact rules, an encoded `?` inside a wildcard capture, a destination fragment on a
   rule, an inventory without `redirect_rules`, parameter rules with either trailing slash, dot
   segments removed after capture substitution, protocol-relative destinations, a named `:splat`
-  parameter, and a same-host destination on a non-default port (reported, like a direct link).
+  parameter, a same-host destination on a non-default port judged against its own scheme
+  (reported, like a direct link), and a chain whose eleventh hop leaves the site (reported).
 - Full `npm run build:netlify` output: inventory of 2,047 HTML files; same-site job
   `checked=50157 failures=0`.
 
@@ -190,7 +191,8 @@ Artifact maintenance gate:
 
 - AGENTS.md: the commands section now names the standalone checker's install and test commands.
 - Runtime project skills: `project-redirects` updated.
-- Specs: none; CI-internal behavior already required by the link integrity contract in `AGENTS.md`.
+- Specs: `.agents/sow/specs/redirects.md` (added by SOW-0002) records the same-site guarantee this
+  SOW enforces, including the hop limit and that a redirect leaving Learn ends the check.
 - End-user/operator docs: unaffected; no published page changes.
 - End-user/operator skills: none exist.
 - SOW lifecycle: completed in `done/` in the pull request that carries the work; SOW-0004 opened
@@ -198,7 +200,7 @@ Artifact maintenance gate:
 
 Specs update:
 
-- None, as above.
+- As above.
 
 Project skills update:
 

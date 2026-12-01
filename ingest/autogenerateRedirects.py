@@ -533,6 +533,13 @@ def discover_current_routes(docs_path="docs", sitemap_path=None):
 def write_netlify_config(
 	redirects, output_path="netlify.toml", static_path="static.toml", policy_path=POLICY_PATH
 ):
+	output = render_netlify_config(redirects, static_path=static_path, policy_path=policy_path)
+	with open(output_path, "w", encoding="utf-8") as output_file:
+		output_file.write(output)
+
+
+def render_netlify_config(redirects, static_path="static.toml", policy_path=POLICY_PATH):
+	"""Return the netlify.toml text; raises on a static wildcard conflict before anything is written."""
 	static_part = readRawStaticRedirectsFromFile(static_path)
 	static_rules = parseAllRedirects(static_part)
 	static_exact = {_normalize_route(source): target for source, target in static_rules if "*" not in source}
@@ -575,9 +582,7 @@ def write_netlify_config(
 # section: dynamic << START
 {unPackedDynamicPart}
 # section: dynamic << END"""
-
-	with open(output_path, "w", encoding="utf-8") as output_file:
-		output_file.write(outputRedirectsFile)
+	return outputRedirectsFile
 
 
 def refresh_current_netlify_config():
@@ -657,10 +662,11 @@ def main(
 	}
 	finalDict = combineDictsOverwrite(carried_redirects, gate_result["resolved"])
 	finalDict = clean_redirects(finalDict, active_routes)
+	# Render first: a static wildcard conflict must fail before the catalogue changes.
+	output = render_netlify_config(finalDict, static_path=static_path, policy_path=policy_path)
 	append_entries_to_json(moved_entries)
-	write_netlify_config(
-		finalDict, output_path=netlify_path, static_path=static_path, policy_path=policy_path
-	)
+	with open(netlify_path, "w", encoding="utf-8") as output_file:
+		output_file.write(output)
 	return gate_result
 
 

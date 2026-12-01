@@ -32,7 +32,8 @@ current page.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
 - A same-site link in the rendered site must reach a rendered page and fragment after following
-  redirects.
+  redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
+  counts toward the limit).
 
 ## Enforcement
 
@@ -49,3 +50,7 @@ current page.
 
 - A `:splat` wildcard child that lands on another rule's source (a two-hop chain) is not detected
   automatically: SOW-0004. The escaped notifications wildcard already has such children on master.
+- The graph verifier treats an absolute `https://learn.netdata.cloud/...` destination as an
+  external URL, so it does not check that it renders; no rule uses one today.
+- The rendered-link gate compares a link to exact redirect sources as spelled, so a link that adds
+  a trailing slash to a redirect source is not caught there; the same-site job resolves it.

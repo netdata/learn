@@ -48,10 +48,15 @@ Do not use this skill for:
   pinned routes and one synthetic suffix only, so it can miss another child that lands on another
   rule's source (a two-hop chain); check those overlaps by hand (SOW-0004). A wildcard with a fixed
   destination is checked like an exact rule.
-- When ingest renames a page among a relocated section's pinned routes, the generator raises
-  (the wildcard computes the old destination). Add an exact rule from the old pinned address to the
-  renamed page, above the section wildcard, in both files; the verifier accepts such an override
-  when it lands on a rendered page in one hop. Ingest then skips the generated rule for that source.
+- Renames under a relocated section, two cases:
+  - A route the legacy catalogue tracks (`LegacyLearnCorrelateLinksWithGHURLs.json`, such as SNMP
+    Trap Profile Format): ingest stops with "Static wildcard conflicts" before it changes the
+    catalogue or `netlify.toml`.
+  - A pinned route the catalogue does not track (such as SNMP Traps Quick Start): ingest succeeds
+    and the build verifier fails ("Historical ... route is not terminal").
+  In both, add an exact rule from the old address to the renamed page above the section wildcard,
+  in both files. The verifier accepts it only when the relocated page no longer renders and the
+  rule lands on a rendered page in one hop; ingest skips its generated rule for that source.
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
 - The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.
@@ -69,7 +74,10 @@ Do not use this skill for:
 - Target the page that covers the same subject today; when none does, the closest parent section.
   A 301 followed by a 200 does not prove the subject matches: read the old page (from git history)
   and the target before choosing. A removed collector whose module no longer exists goes to
-  `/docs/collecting-metrics`, never to a sibling collector of the same plugin (SOW-0002: Zabbix).
+  the current collector category index for its subject (for example Hardware and Sensors,
+  Applications), or `/docs/collecting-metrics` when no category fits; never to a sibling collector
+  of the same plugin (SOW-0002: Zabbix). A removed feature that a reference page still documents
+  goes to that reference (SOW-0002: `checks.plugin` to the Daemon Configuration Reference).
 - Add a batch under a dated comment that says what the batch is and how targets were chosen. Netlify
   uses the first match, so any rule whose source an earlier wildcard also matches must go above that
   wildcard (as SOW-0002 did for the `&amp;` exceptions); the rest can go at the end of the static

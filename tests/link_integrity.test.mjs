@@ -267,6 +267,27 @@ test('reports a same-host redirect destination on a non-default port', () => {
   assert.match(findings[0].error, /non-default port 8443/);
 });
 
+test('judges a redirect port against the destination scheme', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/plain', 'https://www.netdata.cloud/odd']});
+  subject.redirect_rules = [
+    {from: '/plain', to: 'http://www.netdata.cloud:80/'},
+    {from: '/odd', to: 'http://www.netdata.cloud:443/'},
+  ];
+  const {checked, findings} = checkSameSite(subject);
+  assert.equal(checked, 2);
+  assert.deepEqual(findings.map((finding) => [finding.target, /non-default port 443/.test(finding.error)]),
+    [['https://www.netdata.cloud/odd', true]]);
+});
+
+test('counts the hop that leaves the site toward the redirect limit', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/hop/0']});
+  subject.redirect_rules = Array.from({length: 10}, (_, index) => ({from: `/hop/${index}`, to: `/hop/${index + 1}`}));
+  subject.redirect_rules.push({from: '/hop/10', to: 'https://example.com/'});
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].error, /more than 10 hops/);
+});
+
 test('keeps encoded reserved characters in a wildcard capture as path data', () => {
   const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
   subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});

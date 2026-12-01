@@ -254,7 +254,29 @@ Reviewer findings:
     records the procedure.
   - Shared audit coverage (`.mdx` files, TODO backups, quoted keys, an address with its context on
     the previous line), plus the two earlier exemption findings: by user decision (2026-12-02, "2a")
-    tracked as a pending SOW in the repository that maintains the shared bootstrap skill.
+    tracked in the repository that maintains the shared bootstrap skill, fixed there (commit
+    `c2a60c1`), and `.agents/sow/audit.sh` here refreshed from that version.
+- Sixth round:
+  - Accepted, targets: the old `checks.plugin` page goes to the Daemon Configuration Reference,
+    which documents that plugin's `checks` option; Fronius and Stiebel Eltron go to the Hardware and
+    Sensors collector index; RetroShare and Zabbix Preprocessing go to the Applications collector
+    index (closer parents than Collecting Metrics). Same-pattern search over every batch rule that
+    targets `/docs/collecting-metrics` or the Developer and Contributor Corner root: Energi Core
+    Wallet stays on Collecting Metrics (no blockchain category exists today); `/docs/collecting` and
+    `/docs/agent/collecting-metrics` are the section itself.
+  - Accepted, verifier: a pinned-route override is accepted only after the relocated page stops
+    rendering; while it renders, an override fails ("override replaces a live page"). The test now
+    covers a real rename and that rejection.
+  - Accepted, ingest: `ingest/autogenerateRedirects.py` renders `netlify.toml` (and raises on a
+    static wildcard conflict) before it appends moved pages to the legacy catalogue, so a failed
+    ingest leaves both files unchanged; a test drives `main` through the conflict. The skill
+    separates catalogue-tracked renames (ingest stops) from untracked pinned routes (the build
+    fails).
+  - Accepted, same-site checker: a redirect port is judged against the destination's own scheme;
+    the hop that leaves the site counts toward the 10-hop limit.
+  - Accepted, records: the spec states the hop limit, that leaving Learn ends the check, and two
+    pre-existing verifier gaps (absolute Learn destinations, trailing-slash spellings in the
+    rendered-link gate); SOW-0003 records its spec; the preview record below covers the final rules.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative

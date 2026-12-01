@@ -123,11 +123,14 @@ list_sensitive_files() {
       find "$sow_dir" -type f -name '*.md' -print0 2>/dev/null || return 1
     fi
   done
+  if [ -d ./.agents/sow/.todo-backup ]; then
+    find ./.agents/sow/.todo-backup -maxdepth 1 -type f -name 'TODO*.md' -print0 2>/dev/null || return 1
+  fi
   if [ -d ./.agents/skills ]; then
     find ./.agents/skills -type f \( -name '*.md' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null || return 1
   fi
   if [ "${SOW_AUDIT_SENSITIVE_FULL_HISTORY:-0}" = "1" ]; then
-    find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.rst' -o -name '*.adoc' -o -name '*.txt' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null
+    find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.mdx' -o -name '*.rst' -o -name '*.adoc' -o -name '*.txt' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null
   elif [ "${SOW_AUDIT_SENSITIVE_CHANGED:-0}" = "1" ] && $in_git_worktree; then
     {
       git diff --name-only --diff-filter=ACMR -z -- 2>/dev/null &&
@@ -135,7 +138,7 @@ list_sensitive_files() {
       git ls-files -o --exclude-standard -z 2>/dev/null
     } | perl -0ne '
       chomp;
-      print "./$_\0" if /\.(md|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|ts|tsx|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)\z/
+      print "./$_\0" if /\.(md|mdx|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|ts|tsx|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)\z/
         || m{(?:^|/)(README|CHANGELOG|CONTRIBUTING|Dockerfile|Makefile)(\..*)?\z};
     ' 2>/dev/null
   fi
@@ -163,7 +166,7 @@ scan_sensitive_files() {
     }
 
     sub scan_line {
-      my ($path, $number, $line) = @_;
+      my ($path, $number, $line, $follows_ip_label) = @_;
       chomp $line;
       my @hits;
       push @hits, "private-key-material" if $line =~ /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
@@ -174,11 +177,18 @@ scan_sensitive_files() {
       push @hits, "google-api-key" if $line =~ /\bAIza[0-9A-Za-z_-]{20,}\b/;
       push @hits, "jwt" if $line =~ /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/;
       push @hits, "credentialed-url" if $line =~ m{[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s:@]+@}i;
-      push @hits, "bearer-token" if $line =~ /\bBearer\s+[A-Za-z0-9._~+\/=-]{16,}\b/i && $line !~ /\b(REDACTED|EXAMPLE|PLACEHOLDER|YOUR[_-]?TOKEN|TOKEN|API[_-]?KEY|ACCESS[_-]?TOKEN)\b/i;
+      for my $value ($line =~ /\bBearer\s+([A-Za-z0-9._~+\/=-]{16,})\b/ig) {
+        next if $value =~ /\A(?:redacted|example|placeholder)\z/i;
+        next if $value =~ /\A(?:(?:redacted|example|placeholder|your)[_-])?(?:(?:access|bearer)[_-]?token|api[_-]?key|token)(?:[_-]here)?\z/i;
+        push @hits, "bearer-token";
+        last;
+      }
 
-      if ($line =~ /\b(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]&,]{8,})/i) {
-        my $value = lc $1;
-        push @hits, "credential-assignment" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none|your[_-]?|dummy|sample|fake|test)/ || $value =~ /^\$/ || $value =~ /^(config|settings|options|opts|env|process\.env|os\.environ)\./ || $value =~ /^[a-z_][a-z0-9_.]*(token|secret|key|password)[a-z0-9_.]*$/;
+      for my $match ($line =~ /\b(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)\b["'\'']?\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]&,]{8,})/ig) {
+        my $value = lc $match;
+        next if $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none|your[_-]?|dummy|sample|fake|test)/ || $value =~ /^\$/ || $value =~ /^(config|settings|options|opts|env|process\.env|os\.environ)\./ || $value =~ /^[a-z_][a-z0-9_.]*(token|secret|key|password)[a-z0-9_.]*$/;
+        push @hits, "credential-assignment";
+        last;
       }
 
       if ($line =~ /\b(?:snmp[_-]?)?(?:community|community[_-]?string|rocommunity|rwcommunity)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]]{3,})/i) {
@@ -192,11 +202,14 @@ scan_sensitive_files() {
         push @hits, "customer-or-private-identifier" unless $value =~ /^(redacted|example|placeholder|customer-|client-|tenant-|account-|org-|user|none|null)/i;
       }
 
-      if ($line =~ /\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b/i) {
-        push @hits, "email-address" unless $line =~ /\b(example\.com|example\.org|example\.net|localhost)\b/i;
+      for my $domain ($line =~ /\b[A-Z0-9._%+\-]+@([A-Z0-9.\-]+\.[A-Z]{2,})\b/ig) {
+        next if $domain =~ /(?:\A|\.)(?:example\.(?:com|org|net)|localhost)\z/i;
+        push @hits, "email-address";
+        last;
       }
 
-      if ($line =~ /\b(customer|client|tenant|account|community member|support|production|prod|log|trace|request|source ip|remote ip|x-forwarded-for|host ip)\b/i) {
+      my $has_ip_context = $line =~ /\b(customer|client|tenant|account|community member|support|production|prod|log|trace|request|source ip|remote ip|x-forwarded-for|host ip)\b/i;
+      if ($has_ip_context || $follows_ip_label) {
         while ($line =~ /\b((?:\d{1,3}\.){3}\d{1,3})\b/g) {
           push @hits, "public-ip-address" if is_public_customer_ip($1);
         }
@@ -205,6 +218,7 @@ scan_sensitive_files() {
       for my $hit (@hits) {
         print "finding\t$path:$number:$hit\n";
       }
+      return $has_ip_context && $line =~ /:\s*\z/;
     }
 
     # Explicit reads distinguish EOF from a failed open or read. The -n
@@ -223,6 +237,7 @@ scan_sensitive_files() {
         local $/ = "\n";
         my $number = 0;
         my $read_ok = 1;
+        my $follows_ip_label = 0;
         while (1) {
           $! = 0;
           my $line = <$stream>;
@@ -230,7 +245,7 @@ scan_sensitive_files() {
             $read_ok = !$!;
             last;
           }
-          scan_line($path, ++$number, $line);
+          $follows_ip_label = scan_line($path, ++$number, $line, $follows_ip_label);
         }
         if (close($stream) && $read_ok) {
           print "checked\n";

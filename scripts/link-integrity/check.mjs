@@ -293,11 +293,13 @@ function compiledRules(rules) {
 // and never re-parsed as a URL, so an encoded "?" or "#" in a link stays part of its path.
 function redirectDestination(template, captures, site) {
   // "//host/path" is protocol-relative: its authority is a host, never part of the path.
-  const parts = template.match(/^(?:(?:https?:)?\/\/([^/?#]+))?([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/i);
+  const parts = template.match(/^(?:(https?:)?\/\/([^/?#]+))?([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/i);
   if (!parts) throw new LinkIntegrityError(`redirect destination is malformed: ${template}`);
-  const [, host, pathTemplate, hashTemplate] = parts;
+  const [, scheme, host, pathTemplate, hashTemplate] = parts;
   if (host) {
-    const authority = new URL(`https://${host}`);
+    // Keep the destination's own scheme (or the site's, when protocol-relative): it decides which
+    // port is the default.
+    const authority = new URL(`${scheme || site.protocol}//${host}`);
     if (!sameHostname(authority.hostname, site.hostname)) return {external: template};
     if (authority.port) return {error: `redirect destination uses non-default port ${authority.port}: ${template}`};
   }
@@ -347,10 +349,11 @@ export function resolveSameSitePath(pathname, fragment, {site, htmlRoutes, files
     }
     if (destination?.error) return {error: destination.error, pathname: current, hops};
     if (destination === null) return {missing: true, pathname: current, hops};
-    if (destination.external) return {external: destination.external, hops: hops + 1};
+    // The hop that leaves the site counts toward the limit too.
     if (seen.has(current) || hops >= MAX_SAME_SITE_REDIRECTS) {
       return {error: `redirect cycle or more than ${MAX_SAME_SITE_REDIRECTS} hops`, pathname: current, hops};
     }
+    if (destination.external) return {external: destination.external, hops: hops + 1};
     seen.add(current);
     current = destination.pathname;
     if (destination.fragment !== null) currentFragment = destination.fragment;

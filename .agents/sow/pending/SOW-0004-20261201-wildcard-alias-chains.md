@@ -28,11 +28,8 @@ Facts:
 - The gap already exists on master: children of the escaped notifications wildcard
   (`/docs/alerts-&amp;-notifications/*`), such as `configure-health-alerts`, reach a second redirect.
   SOW-0002 added an exact exception for the one child its batch made reachable.
-- A renamed page among a relocated section's pinned routes makes ingest raise; the fix is an exact
-  override above the section wildcard, which the verifier accepts since SOW-0002's fifth review.
-  In scope here: `ingest/autogenerateRedirects.py` writes the legacy catalogue
-  (`append_entries_to_json`) before `write_netlify_config` raises, so a failed ingest leaves the
-  catalogue updated without the matching redirects (pre-existing order on master).
+- Renames of pinned routes are handled outside this SOW: SOW-0002's fifth and sixth reviews added
+  the verifier override and made ingest fail before it changes the catalogue.
 - The same-site link job (SOW-0003) would report a rendered link that ended on a missing page, but
   not a working two-hop chain.
 
