@@ -48,6 +48,10 @@ Do not use this skill for:
   pinned routes and one synthetic suffix only, so it can miss another child that lands on another
   rule's source (a two-hop chain); check those overlaps by hand (SOW-0004). A wildcard with a fixed
   destination is checked like an exact rule.
+- When ingest renames a page among a relocated section's pinned routes, the generator raises
+  (the wildcard computes the old destination). Add an exact rule from the old pinned address to the
+  renamed page, above the section wildcard, in both files; the verifier accepts such an override
+  when it lands on a rendered page in one hop. Ingest then skips the generated rule for that source.
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
 - The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.

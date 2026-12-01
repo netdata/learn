@@ -245,11 +245,16 @@ Reviewer findings:
   - Rejected: "missing `/docs/agent/.../agent-alert-notifications` aliases". The fourth-round fix
     concerned `/docs/alerts-&-notifications/notifications/agent-alert-notifications` and its `&amp;`
     spelling (both present); the review prompt misnamed the prefix.
-  - Tracked: a renamed page among the pinned SNMP Traps routes would make ingest raise, and the
-    verifier rejects the exact exception that would resolve it; recorded in SOW-0004.
+  - Fixed by user decision (2026-12-02, "1a"): a renamed page among the pinned routes made ingest
+    raise, and the verifier rejected the exact rule that resolves it, because each pinned route had
+    to land on `target_prefix + suffix`. The verifier now accepts an exact rule placed before the
+    section wildcard as an override when it lands on a rendered page in one hop; the generator
+    already skips generated rules whose source has a static exact rule. Applies to Network Flows
+    and SNMP Traps; a test covers both the accepted and the rejected override, and the skill
+    records the procedure.
   - Shared audit coverage (`.mdx` files, TODO backups, quoted keys, an address with its context on
-    the previous line): reported to the user for the shared bootstrap skill, like the earlier audit
-    findings.
+    the previous line), plus the two earlier exemption findings: by user decision (2026-12-02, "2a")
+    tracked as a pending SOW in the repository that maintains the shared bootstrap skill.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative

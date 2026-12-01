@@ -217,6 +217,30 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph({...options(), policyPath})).toThrow(/exactly 18 unique routes/);
   });
 
+  it('accepts an exact override ahead of a section wildcard for a renamed pinned page', async () => {
+    const override = (target) => (text) => text.replace(
+      '[[redirects]]\n  from="/docs/snmp-traps/*"',
+      `[[redirects]]\n  from="/docs/snmp-traps/quick-start"\n  to="${target}"\n\n[[redirects]]\n  from="/docs/snmp-traps/*"`,
+    );
+    const write = async (name, text) => {
+      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'learn-redirect-override-'));
+      temporaryDirectories.push(directory);
+      const filename = path.join(directory, name);
+      await fs.writeFile(filename, text);
+      return filename;
+    };
+    const variant = async (target) => {
+      const netlifyText = override(target)(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
+      const staticText = override(target)(await fs.readFile(path.join(root, 'static.toml'), 'utf8'));
+      expect(netlifyText).not.toBe(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
+      return {...options(await write('netlify.toml', netlifyText)), staticPath: await write('static.toml', staticText)};
+    };
+    const accepted = await variant('/docs/network-performance-monitoring/snmp-traps/installation');
+    expect(() => verifyRedirectGraph(accepted)).not.toThrow();
+    const rejected = await variant('/docs/network-performance-monitoring/snmp-traps/no-such-page');
+    expect(() => verifyRedirectGraph(rejected)).toThrow(/does not render|override is not terminal/);
+  }, 15000);
+
   it('rejects an earlier wildcard that shadows a later exact rule', async () => {
     const filename = await mutatedNetlify((text) => text.replace(
       '# section: dynamic << START',

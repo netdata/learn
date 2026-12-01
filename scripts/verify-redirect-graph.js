@@ -255,7 +255,14 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
       const source = move.source_prefix + suffix;
       const expected = move.target_prefix + suffix;
       const match = matchRedirect(source);
-      if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
+      // An exact rule placed before the section wildcard is the explicit override for a page renamed
+      // after the move; it must still land on a rendered page in one hop.
+      if (match && !match.rule.from.endsWith('*')) {
+        const target = normalizeRoute(match.target);
+        if (!match.target.startsWith('/') || !routes.has(target) || matchRedirect(target)) {
+          throw new Error(`Historical ${label} route override is not terminal: ${source} -> ${match.target}`);
+        }
+      } else if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
         throw new Error(`Historical ${label} route is not terminal: ${source} -> ${expected}`);
       }
     }
