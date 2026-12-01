@@ -131,6 +131,10 @@ describe('Netlify redirect graph gate', () => {
       '/docs/netdata-cloud/authentication-&amp;-authorization/cloud-authentication-&amp;-authorization-integrations',
       '/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&amp;-authorization-integrations',
     ];
+    for (const target of [decoded, ...['/okta-sso', '/scim', '/oidc'].map((child) => decoded + child)]) {
+      expect(publishedRoutes.has(target), `${target} must render`).toBe(true);
+      expect(firstMatch(rules, target), `${target} must not redirect again`).toBeNull();
+    }
     for (const source of escaped) {
       expect(firstMatch(rules, source)).toMatchObject({target: decoded});
       for (const child of ['/okta-sso', '/scim', '/oidc']) {

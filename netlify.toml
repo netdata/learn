@@ -1876,7 +1876,7 @@
 
 [[redirects]]
   from="/docs/agent/parser"
-  to="/docs/developer-and-contributor-corner"
+  to="/docs/developer-and-contributor-corner/libnetdata"
 
 [[redirects]]
   from="/docs/agent/spawn"

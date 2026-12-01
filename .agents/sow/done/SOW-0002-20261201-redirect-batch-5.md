@@ -62,8 +62,10 @@ Current state:
 
 - 289 candidate addresses were classified: 68 former pages, 165 guessed, 33 `/docs/agent/` prefix
   paths, 13 SNMP Traps pages, 7 `&amp;` paths, 3 noise.
-- Cloudflare showed 1,886 dead `/docs/agent/` paths since 2026-09-01: 301 of them have a live page
-  at `/docs/<path>`; 1,554 do not (mostly scanner probes and very old collector pages).
+- Cloudflare showed 1,886 dead `/docs/agent/` paths since 2026-09-01: 300 of them have a live page
+  at `/docs/<path>`; 1,554 do not (mostly scanner probes and very old collector pages); the saved
+  working data does not classify the remaining 32. The 302-rule batch is those 300 plus two
+  `/docs/agent/` addresses from the requested-pages list whose stripped path is live.
 
 Risks:
 
@@ -210,6 +212,14 @@ Reviewer findings:
   `/docs/snmp-traps/` would pass it; the strict rendered-link gate in the Netlify build still fails
   any rendered link to a wildcard source. This is the existing behavior for every wildcard (Network
   Flows included) and was reported to the user as a separate decision.
+- Third round (P2): `/docs/agent/parser` now goes to the libnetdata page, like the existing parser
+  aliases; the auth test also asserts that the four decoded destinations render and do not redirect
+  again; the `/docs/agent/` counts above are reconciled; the follow-ups below are tracked.
+- Third round, rejected: the old HyperV page stays on the Hyper-V collector page (the visitor's
+  subject, and the destination master already uses for `/docs/data-collection/windows-systems/hyperv`);
+  the old ISC BIND page stays on Collecting Metrics (Learn has no BIND collector page; the go.d
+  plugin page only lists the module with a source link); the Netdata Web Client guide stays on
+  Supported AI Clients, whose stale listing is an upstream docs defect.
 - Second round, not changed here: the audit script, copied unchanged apart from the scan list from
   the bootstrap skill, can report a clean verdict when a scan cannot read a file, when a runtime
   skill lacks `SKILL.md`, and counts the template's empty Regression Log heading; reported to the
@@ -265,6 +275,14 @@ Follow-up mapping:
 
 - 165 guessed URLs: rejected for this batch by user decision 1; a later batch needs its own SOW.
 - Reply to the SEO team: communication outside the repository, not repository work.
+- Wildcard destinations unchecked by the required same-site job and the graph verifier: tracked in
+  `.agents/sow/pending/SOW-0003-20261201-wildcard-destination-checks.md`.
+- Audit script weaknesses (unreadable files counted as clean, missing runtime `SKILL.md` not failing
+  the verdict, the template's Regression Log heading counted as a regression, nested `AGENTS.md`
+  not content-scanned): rejected for this repository, because `.agents/sow/audit.sh` is the shared
+  bootstrap skill's audit; the fix belongs in that skill, and the user was told.
+- Supported AI Clients still lists the retired Netdata Web Client: rejected here, because the page
+  is generated from netdata/netdata docs and must be fixed there; reported to the user.
 
 ## Outcome
 

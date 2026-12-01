@@ -85,8 +85,8 @@ Before claiming done:
   pinned wildcard list in `src/seo/renderedLinks.test.js` when adding a wildcard.
 - On the pull request's deploy preview, every new source answers 301 to its target and ends on 200
   after one hop.
-- Delete `build/` after the build gates and tests have run: `src/seo/redirectGraph.test.js` reads
-  it.
+- `src/seo/redirectGraph.test.js` reads `build/`, so keep it until the tests have run. Removing it
+  afterwards is optional disk cleanup, not part of validation.
 
 ## Evidence
 
