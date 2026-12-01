@@ -110,6 +110,10 @@ Sensitive data handling plan:
 Implementation plan:
 
 1. SNMP Traps: bounded wildcard, policy inventory, verifier generalised to both section moves, tests.
+   Measured scope: the section had 18 pages before the move (`7c5a43854^`), all pinned in the policy
+   and checked to land on a rendered page in one hop; Cloudflare's requested addresses under the old
+   prefix were those pages. Beyond them the wildcard aliases pages added later under the new prefix,
+   and sends unknown children to the new prefix, where they 404 as they did before the rule.
 2. Exact rules for backlinks, former pages and `/docs/agent/` paths; favicon rules.
 3. `&amp;` fixes placed before the existing authentication wildcard.
 4. Mirror the static section into `netlify.toml`.
@@ -158,7 +162,10 @@ As in the Pre-Implementation Gate.
 
 ### 2026-12-01
 
-- Added 381 exact rules (9 backlinks, 68 former pages, 302 `/docs/agent/` paths, 2 favicon), 5
+- Added 381 exact rules (9 backlinks, 68 former pages, 302 `/docs/agent/` paths, 2 favicon; 329 of
+  them start with `/docs/agent/`: the 302-rule batch, which includes 63 under
+  `/docs/agent/network-performance-monitoring/snmp-traps/`, plus 27 among the backlink and former-page
+  rules), 5
   `&amp;` rules (4 for authentication, 1 notifications exception from the fourth review round) and
   the SNMP Traps wildcard; removed the one generated rule it covers.
 - Generalised the section-move check in `scripts/verify-redirect-graph.js`; review fix: uniqueness is
@@ -225,6 +232,13 @@ Reviewer findings:
   Notifications Reference, like the older `alerts-and-notifications` spelling, and an exact rule for
   its `&amp;` spelling sits ahead of the escaped notifications wildcard, which would otherwise have
   sent it through two hops.
+- PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
+  regression test; the same-site resolver matches parameter rules with either trailing slash and
+  resolves dot segments in destinations; the redirects skill states where a batch must go relative
+  to earlier wildcards, the `&amp;` decoding wildcards, the `:splat` limit of the chain check, and
+  what to do when a generated rule's target differs; `AGENTS.md` states that pytest is installed
+  separately; a redirect contract spec was added (see the artifact maintenance gate); SOW-0001
+  records the heading changes consistently; SOW-0004 uses a valid gate status.
 - Fourth round, outside this SOW: other children of the escaped notifications wildcard already
   reach two hops on master (for example `configure-health-alerts`); recorded in SOW-0004.
 - Second round, not changed here: the audit script, copied unchanged apart from the scan list from
@@ -249,16 +263,17 @@ Artifact maintenance gate:
 
 - AGENTS.md: Project Skills Index updated.
 - Runtime project skills: `project-redirects` added.
-- Specs: none. Redirects do change a public URL contract, but its authoritative, executable record
-  is `static.toml` plus `config/redirect-policy.json`, enforced by `scripts/verify-redirect-graph.js`
-  on every build; a prose spec would duplicate them and drift.
+- Specs: added `.agents/sow/specs/redirects.md`, the public redirect contract (where rules live, the
+  one-hop and rendered-target guarantees, wildcard policy, and which gates enforce them during
+  `npm run build:netlify` and in the same-site job). The individual rules stay in `static.toml` and
+  `config/redirect-policy.json`.
 - End-user/operator docs: unaffected; no published page changes.
 - End-user/operator skills: none exist.
 - SOW lifecycle: completed in `done/` in the pull request that carries the work.
 
 Specs update:
 
-- None; see the artifact maintenance gate above.
+- `.agents/sow/specs/redirects.md` added; see the artifact maintenance gate above.
 
 Project skills update:
 
@@ -288,8 +303,13 @@ Follow-up mapping:
 - Audit script weaknesses (unreadable files counted as clean, missing runtime `SKILL.md` not failing
   the verdict, the template's Regression Log heading counted as a regression, nested `AGENTS.md`
   not content-scanned): rejected for this repository, because `.agents/sow/audit.sh` is the shared
-  bootstrap skill's audit; by user decision (2026-12-01) the fix is tracked as a pending SOW
-  (SOW-0164) in the repository that maintains that skill.
+  bootstrap skill's audit; by user decision (2026-12-01) it was fixed in the repository that
+  maintains that skill (its SOW-0164, commit `146e45c`), and `.agents/sow/audit.sh` here was
+  refreshed from that version (it now fails closed without Perl, counts missing runtime `SKILL.md`
+  files in the verdict, and matches only dated regression headings). Two PR-bot findings remain in
+  that shared version too: a line containing both a bearer credential and the word `token` is
+  exempted, and an email address is exempted when any example domain appears on its line. Rejected
+  here for the same reason (shared tool); reported to the user for that repository.
 - Supported AI Clients still lists the retired Netdata Web Client: rejected here, because the page
   is generated from netdata/netdata docs; by user decision (2026-12-01) it is fixed by
   netdata/netdata#25108.

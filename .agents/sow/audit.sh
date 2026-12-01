@@ -45,6 +45,29 @@ is_legacy_runtime_skill() {
   ' ./AGENTS.md 2>/dev/null
 }
 
+list_indexed_skills() {
+  awk '
+    /^### Project Skills( Index)?[[:space:]]*$/ { in_skills = 1; in_example = 0; next }
+    /^###?[[:space:]]|^#[[:space:]]/ { in_skills = 0 }
+    !in_skills { next }
+    /^[[:space:]]*Example:[[:space:]]*$/ { in_example = 1; next }
+    /^[[:space:]]*(Runtime input skills|Legacy runtime skills|Output\/reference skills):[[:space:]]*$/ { in_example = 0; next }
+    !in_example && /^[[:space:]]*[-*+][[:space:]]+/ {
+      entry = $0
+      sub(/^[[:space:]]*[-*+][[:space:]]+/, "", entry)
+      sub(/^\[[^]]+\]\(/, "", entry)
+      sub(/^`/, "", entry)
+      if (match(entry, /^(\.\/)?\.agents\/skills\/[A-Za-z0-9._-]+(\/SKILL\.md|\/)?([`)>[:space:]]|$)/)) {
+        dir = substr(entry, 1, RLENGTH)
+        sub(/^\.\//, "", dir)
+        sub(/[`)>[:space:]]$/, "", dir)
+        sub(/\/(SKILL\.md)?$/, "", dir)
+        if (!seen[dir]++) print dir
+      }
+    }
+  ' ./AGENTS.md 2>/dev/null
+}
+
 read_sow_status() {
   awk '
     function clean(s, a) {
@@ -66,38 +89,60 @@ read_sow_status() {
   ' "$1" 2>/dev/null
 }
 
-sensitive_scan_files() {
-  [ -f ./AGENTS.md ] && printf '%s\n' ./AGENTS.md
-  [ -f ./AGENTS.md.pre-sow.bak ] && printf '%s\n' ./AGENTS.md.pre-sow.bak
-  [ -f ./SKILL.md ] && printf '%s\n' ./SKILL.md
-  [ -f ./SOW-status.md ] && printf '%s\n' ./SOW-status.md
-  [ -f ./.agents/sow/SOW.template.md ] && printf '%s\n' ./.agents/sow/SOW.template.md
-  for sow_dir in ./.agents/sow/pending ./.agents/sow/current ./.agents/sow/done ./.agents/sow/specs; do
-    [ -d "$sow_dir" ] && find "$sow_dir" -type f -name '*.md' 2>/dev/null
+in_git_worktree=false
+if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" = true ]; then
+  in_git_worktree=true
+fi
+
+list_agents_files() {
+  local file
+  find . -path ./.git -prune -o -type f -name AGENTS.md -print0 2>/dev/null |
+    while IFS= read -r -d '' file; do
+      if $in_git_worktree; then
+        git check-ignore -q -- "$file" 2>/dev/null
+        case $? in
+          0) continue ;;
+          1) ;;
+          *) return 1 ;;
+        esac
+      fi
+      printf '%s\0' "$file"
+    done
+}
+
+list_sensitive_files() {
+  local file sow_dir
+  for file in ./AGENTS.md ./AGENTS.md.pre-sow.bak ./SKILL.md ./SOW-status.md ./.agents/sow/SOW.template.md; do
+    if [ -f "$file" ]; then
+      printf '%s\0' "$file"
+    fi
   done
-  [ -d ./.agents/skills ] && find ./.agents/skills -type f \( -name '*.md' -o -name 'SKILL.md' -o -name '*.yaml' -o -name '*.yml' \) 2>/dev/null
+  list_agents_files || return 1
+  for sow_dir in ./.agents/sow/pending ./.agents/sow/current ./.agents/sow/done ./.agents/sow/specs; do
+    if [ -d "$sow_dir" ]; then
+      find "$sow_dir" -type f -name '*.md' -print0 2>/dev/null || return 1
+    fi
+  done
+  if [ -d ./.agents/skills ]; then
+    find ./.agents/skills -type f \( -name '*.md' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null || return 1
+  fi
   if [ "${SOW_AUDIT_SENSITIVE_FULL_HISTORY:-0}" = "1" ]; then
-    find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.rst' -o -name '*.adoc' -o -name '*.txt' -o -name '*.yaml' -o -name '*.yml' \) -print 2>/dev/null
-  elif [ "${SOW_AUDIT_SENSITIVE_CHANGED:-0}" = "1" ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.rst' -o -name '*.adoc' -o -name '*.txt' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null
+  elif [ "${SOW_AUDIT_SENSITIVE_CHANGED:-0}" = "1" ] && $in_git_worktree; then
     {
-      git diff --name-only --diff-filter=ACMR HEAD -- 2>/dev/null
-      git diff --cached --name-only --diff-filter=ACMR -- 2>/dev/null
-      git ls-files -o --exclude-standard 2>/dev/null
-    } | awk '
-      /\.(md|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|ts|tsx|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)$/ { print "./" $0; next }
-      /(^|\/)(README|CHANGELOG|CONTRIBUTING|Dockerfile|Makefile)(\..*)?$/ { print "./" $0; next }
-      /(^|\/)AGENTS\.md$/ { print "./" $0; next }
-    '
+      git diff --name-only --diff-filter=ACMR -z -- 2>/dev/null &&
+      git diff --cached --name-only --diff-filter=ACMR -z -- 2>/dev/null &&
+      git ls-files -o --exclude-standard -z 2>/dev/null
+    } | perl -0ne '
+      chomp;
+      print "./$_\0" if /\.(md|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|ts|tsx|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)\z/
+        || m{(?:^|/)(README|CHANGELOG|CONTRIBUTING|Dockerfile|Makefile)(\..*)?\z};
+    ' 2>/dev/null
   fi
 }
 
-scan_sensitive_file() {
-  local file="$1"
-  perl -ne '
-    chomp;
-    my $line = $_;
-    my @hits;
-
+scan_sensitive_files() {
+  perl -e '
     sub is_public_customer_ip {
       my ($ip) = @_;
       my @o = split(/\./, $ip);
@@ -117,46 +162,84 @@ scan_sensitive_file() {
       return 1;
     }
 
-    push @hits, "private-key-material" if $line =~ /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
-    push @hits, "aws-access-key" if $line =~ /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/;
-    push @hits, "github-token" if $line =~ /\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9_]{20,})\b/;
-    push @hits, "slack-token" if $line =~ /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/;
-    push @hits, "openai-key" if $line =~ /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/;
-    push @hits, "google-api-key" if $line =~ /\bAIza[0-9A-Za-z_-]{20,}\b/;
-    push @hits, "jwt" if $line =~ /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/;
-    push @hits, "credentialed-url" if $line =~ m{[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s:@]+@}i;
-    push @hits, "bearer-token" if $line =~ /\bBearer\s+[A-Za-z0-9._~+\/=-]{16,}\b/i && $line !~ /\b(REDACTED|EXAMPLE|PLACEHOLDER|YOUR[_-]?TOKEN|TOKEN|API[_-]?KEY|ACCESS[_-]?TOKEN)\b/i;
+    sub scan_line {
+      my ($path, $number, $line) = @_;
+      chomp $line;
+      my @hits;
+      push @hits, "private-key-material" if $line =~ /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
+      push @hits, "aws-access-key" if $line =~ /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/;
+      push @hits, "github-token" if $line =~ /\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9_]{20,})\b/;
+      push @hits, "slack-token" if $line =~ /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/;
+      push @hits, "openai-key" if $line =~ /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/;
+      push @hits, "google-api-key" if $line =~ /\bAIza[0-9A-Za-z_-]{20,}\b/;
+      push @hits, "jwt" if $line =~ /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/;
+      push @hits, "credentialed-url" if $line =~ m{[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s:@]+@}i;
+      push @hits, "bearer-token" if $line =~ /\bBearer\s+[A-Za-z0-9._~+\/=-]{16,}\b/i && $line !~ /\b(REDACTED|EXAMPLE|PLACEHOLDER|YOUR[_-]?TOKEN|TOKEN|API[_-]?KEY|ACCESS[_-]?TOKEN)\b/i;
 
-    if ($line =~ /\b(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]&,]{8,})/i) {
-      my $value = lc $1;
-      push @hits, "credential-assignment" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none|your[_-]?|dummy|sample|fake|test)/ || $value =~ /^\$/ || $value =~ /^(config|settings|options|opts|env|process\.env|os\.environ)\./ || $value =~ /^[a-z_][a-z0-9_.]*(token|secret|key|password)[a-z0-9_.]*$/;
-    }
+      if ($line =~ /\b(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]&,]{8,})/i) {
+        my $value = lc $1;
+        push @hits, "credential-assignment" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none|your[_-]?|dummy|sample|fake|test)/ || $value =~ /^\$/ || $value =~ /^(config|settings|options|opts|env|process\.env|os\.environ)\./ || $value =~ /^[a-z_][a-z0-9_.]*(token|secret|key|password)[a-z0-9_.]*$/;
+      }
 
-    if ($line =~ /\b(?:snmp[_-]?)?(?:community|community[_-]?string|rocommunity|rwcommunity)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]]{3,})/i) {
-      my $value = lc $1;
-      push @hits, "snmp-community" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none)$/;
-    }
+      if ($line =~ /\b(?:snmp[_-]?)?(?:community|community[_-]?string|rocommunity|rwcommunity)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]]{3,})/i) {
+        my $value = lc $1;
+        push @hits, "snmp-community" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none)$/;
+      }
 
-    if ($line =~ /\b(?:customer|client|tenant|account|organization|org|community[ _-]?member)[ _-](?:name|id|identifier)\b\s*[:=]\s*["'\''`]?([^"'\''`<>\[\]{}][^"'\''`<>\[\]{}]{2,})/i) {
-      my $value = $1;
-      $value =~ s/^\s+|\s+$//g;
-      push @hits, "customer-or-private-identifier" unless $value =~ /^(redacted|example|placeholder|customer-|client-|tenant-|account-|org-|user|none|null)/i;
-    }
+      if ($line =~ /\b(?:customer|client|tenant|account|organization|org|community[ _-]?member)[ _-](?:name|id|identifier)\b\s*[:=]\s*["'\''`]?([^"'\''`<>\[\]{}][^"'\''`<>\[\]{}]{2,})/i) {
+        my $value = $1;
+        $value =~ s/^\s+|\s+$//g;
+        push @hits, "customer-or-private-identifier" unless $value =~ /^(redacted|example|placeholder|customer-|client-|tenant-|account-|org-|user|none|null)/i;
+      }
 
-    if ($line =~ /\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b/i) {
-      push @hits, "email-address" unless $line =~ /\b(example\.com|example\.org|example\.net|localhost)\b/i;
-    }
+      if ($line =~ /\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b/i) {
+        push @hits, "email-address" unless $line =~ /\b(example\.com|example\.org|example\.net|localhost)\b/i;
+      }
 
-    if ($line =~ /\b(customer|client|tenant|account|community member|support|production|prod|log|trace|request|source ip|remote ip|x-forwarded-for|host ip)\b/i) {
-      while ($line =~ /\b((?:\d{1,3}\.){3}\d{1,3})\b/g) {
-        push @hits, "public-ip-address" if is_public_customer_ip($1);
+      if ($line =~ /\b(customer|client|tenant|account|community member|support|production|prod|log|trace|request|source ip|remote ip|x-forwarded-for|host ip)\b/i) {
+        while ($line =~ /\b((?:\d{1,3}\.){3}\d{1,3})\b/g) {
+          push @hits, "public-ip-address" if is_public_customer_ip($1);
+        }
+      }
+
+      for my $hit (@hits) {
+        print "finding\t$path:$number:$hit\n";
       }
     }
 
-    for my $hit (@hits) {
-      print "$ARGV:$.:$hit\n";
+    # Explicit reads distinguish EOF from a failed open or read. The -n
+    # shorthand can exit successfully after skipping unreadable files.
+    my %seen;
+    local $/ = "\0";
+    while (defined(my $file = <STDIN>)) {
+      chomp $file;
+      next if $seen{$file}++;
+      my $path = $file;
+      $path =~ s/([\x00-\x1f\x7f])/sprintf("\\x%02x", ord($1))/ge;
+      if (!-f $file || !open(my $stream, "<", $file)) {
+        print "error\t$path (cannot open file)\n";
+        next;
+      } else {
+        local $/ = "\n";
+        my $number = 0;
+        my $read_ok = 1;
+        while (1) {
+          $! = 0;
+          my $line = <$stream>;
+          if (!defined $line) {
+            $read_ok = !$!;
+            last;
+          }
+          scan_line($path, ++$number, $line);
+        }
+        if (close($stream) && $read_ok) {
+          print "checked\n";
+        } else {
+          print "error\t$path (cannot read file)\n";
+        }
+      }
     }
-  ' "$file" 2>/dev/null
+  ' 2>/dev/null
 }
 
 # --- Marker check ---
@@ -219,10 +302,11 @@ echo
 echo "${BLUE}-- all AGENTS.md sensitive-data warnings --${NC}"
 agents_warning_missing=0
 agents_warning_checked=0
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git check-ignore -q "$f" 2>/dev/null; then
-    continue
+agents_list_complete=false
+while IFS= read -r -d '' f; do
+  if [ -z "$f" ]; then
+    agents_list_complete=true
+    break
   fi
   agents_warning_checked=$((agents_warning_checked + 1))
   if grep -qF "CRITICAL: Never write raw sensitive data to durable artifacts." "$f" 2>/dev/null; then
@@ -231,8 +315,10 @@ while IFS= read -r f; do
     echo "  ${RED}--${NC}  $f  (missing CRITICAL sensitive-data warning)"
     agents_warning_missing=$((agents_warning_missing + 1))
   fi
-done < <(find . -path ./.git -prune -o -name AGENTS.md -type f -print 2>/dev/null | sort)
-if [ "$agents_warning_checked" -eq 0 ]; then
+done < <(list_agents_files && printf '\0')
+if ! $agents_list_complete; then
+  echo "  ${RED}--${NC}  AGENTS.md enumeration incomplete"
+elif [ "$agents_warning_checked" -eq 0 ]; then
   echo "  ${GRAY}(no AGENTS.md files found)${NC}"
 fi
 echo
@@ -432,7 +518,7 @@ for d in pending current done; do
   while IFS= read -r f; do
     [ -z "$f" ] && continue
     result=$(awk '
-      /^## Regression([[:space:]-]|$)/ && !first_reg { first_reg = NR }
+      /^## Regression - [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]([[:space:]]|$)/ && !first_reg { first_reg = NR }
       /^## (Outcome|[Ll]essons [Ee]xtracted|Followup|Follow-up)$/ { if (NR > last_tail) last_tail = NR }
       END {
         if (!first_reg) {
@@ -490,19 +576,32 @@ echo
 echo "${BLUE}-- sensitive data guardrail --${NC}"
 sensitive_findings=0
 sensitive_files_checked=0
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  sensitive_files_checked=$((sensitive_files_checked + 1))
-  scan_output=$(scan_sensitive_file "$f")
-  if [ -n "$scan_output" ]; then
-    while IFS= read -r finding; do
-      [ -z "$finding" ] && continue
-      echo "  ${RED}--${NC}  $finding"
-      sensitive_findings=$((sensitive_findings + 1))
-    done <<< "$scan_output"
+sensitive_scan_errors=0
+if ! command -v perl >/dev/null 2>&1; then
+  echo "  ${RED}--${NC}  Perl is required for the sensitive-data scan"
+  sensitive_scan_errors=1
+else
+  if ! scan_output=$(list_sensitive_files | scan_sensitive_files); then
+    echo "  ${RED}--${NC}  cannot enumerate or scan all durable artifacts"
+    sensitive_scan_errors=1
   fi
-done < <(sensitive_scan_files | sort -u)
-if [ "$sensitive_files_checked" -eq 0 ]; then
+  while IFS=$'\t' read -r result detail; do
+    case "$result" in
+      checked) sensitive_files_checked=$((sensitive_files_checked + 1)) ;;
+      finding)
+        echo "  ${RED}--${NC}  $detail"
+        sensitive_findings=$((sensitive_findings + 1))
+        ;;
+      error)
+        echo "  ${RED}--${NC}  $detail"
+        sensitive_scan_errors=$((sensitive_scan_errors + 1))
+        ;;
+    esac
+  done <<< "$scan_output"
+fi
+if [ "$sensitive_scan_errors" -gt 0 ]; then
+  echo "  ${RED}--${NC}  sensitive-data scan incomplete (${sensitive_files_checked} file(s) successfully scanned)"
+elif [ "$sensitive_files_checked" -eq 0 ]; then
   echo "  ${GRAY}(no durable artifact files found)${NC}"
 elif [ "$sensitive_findings" -eq 0 ]; then
   echo "  ${GREEN}OK${NC}  scanned $sensitive_files_checked durable artifact file(s); no sensitive-data patterns found"
@@ -516,6 +615,7 @@ echo "${BLUE}-- runtime project skills --${NC}"
 project_skills_ok=0
 project_skills_total=0
 project_output_reference_total=0
+project_skill_errors=0
 if [ -d .agents/skills ]; then
   while IFS= read -r d; do
     [ -z "$d" ] && continue
@@ -526,12 +626,13 @@ if [ -d .agents/skills ]; then
       continue
     fi
     project_skills_total=$((project_skills_total + 1))
-    if [ -f "$d/SKILL.md" ]; then
+    if [ -f "$d/SKILL.md" ] && [ -r "$d/SKILL.md" ]; then
       lines=$(wc -l <"$d/SKILL.md" 2>/dev/null | tr -d ' ')
       echo "  ${GREEN}OK${NC}  $name  ($lines lines)"
       project_skills_ok=$((project_skills_ok + 1))
     else
-      echo "  ${RED}--${NC}  $name  (no SKILL.md)"
+      echo "  ${RED}--${NC}  $name  (missing or unreadable SKILL.md)"
+      project_skill_errors=$((project_skill_errors + 1))
     fi
   done < <(find .agents/skills -mindepth 1 -maxdepth 1 -type d -name 'project-*' 2>/dev/null | sort)
   if [ "$project_skills_total" -eq 0 ] && [ "$project_output_reference_total" -eq 0 ]; then
@@ -541,6 +642,20 @@ if [ -d .agents/skills ]; then
   fi
 else
   echo "  ${YELLOW}(.agents/skills/ does not exist)${NC}"
+fi
+if [ -f ./AGENTS.md ]; then
+  if indexed_skills=$(list_indexed_skills); then
+    while IFS= read -r skill_dir; do
+      [ -z "$skill_dir" ] && continue
+      if [ ! -f "$skill_dir/SKILL.md" ] || [ ! -r "$skill_dir/SKILL.md" ]; then
+        echo "  ${RED}--${NC}  $skill_dir/SKILL.md  (indexed in AGENTS.md but missing or unreadable)"
+        project_skill_errors=$((project_skill_errors + 1))
+      fi
+    done <<< "$indexed_skills"
+  else
+    echo "  ${RED}--${NC}  cannot read the AGENTS.md skill index"
+    project_skill_errors=$((project_skill_errors + 1))
+  fi
 fi
 echo
 
@@ -630,16 +745,21 @@ sensitive_gate_errors=$((sow_template_sensitive_gate_missing + current_sow_sensi
 open_source_reference_errors=${sow_template_open_source_reference_missing:-0}
 completion_rule_errors=${sow_template_completion_rule_missing:-0}
 sow_evidence_errors=$((regression_order_violations + mirror_path_violations + open_source_reference_errors + completion_rule_errors))
+framework_errors=$((framework_missing + project_skill_errors))
 
 if [ "$sensitive_findings" -gt 0 ]; then
   echo "  ${RED}=== CRITICAL: sensitive data patterns found in durable artifacts. Redact before commit. ===${NC}"
   exit 2
 fi
+if [ "$sensitive_scan_errors" -gt 0 ] || ! $agents_list_complete; then
+  echo "  ${RED}=== SOW audit incomplete. Resolve the checks reported above and rerun. ===${NC}"
+  exit 1
+fi
 
-if $initialized && [ "$sections_missing" -eq 0 ] && [ "$sensitive_warning_missing" -eq 0 ] && [ "$agents_warning_missing" -eq 0 ] && [ "$bridge_missing" -eq 0 ] && [ "$sow_dir_missing" -eq 0 ] && [ "$empty_sow_dir_missing_keep" -eq 0 ] && [ "$framework_missing" -eq 0 ] && [ "$sow_status_errors" -eq 0 ] && [ "$pre_impl_errors" -eq 0 ] && [ "$sensitive_gate_errors" -eq 0 ] && [ "$sow_evidence_errors" -eq 0 ] && [ "$todo_untracked_count" -eq 0 ] && [ "$skill_classification_warnings" -eq 0 ]; then
+if $initialized && [ "$sections_missing" -eq 0 ] && [ "$sensitive_warning_missing" -eq 0 ] && [ "$agents_warning_missing" -eq 0 ] && [ "$bridge_missing" -eq 0 ] && [ "$sow_dir_missing" -eq 0 ] && [ "$empty_sow_dir_missing_keep" -eq 0 ] && [ "$framework_errors" -eq 0 ] && [ "$sow_status_errors" -eq 0 ] && [ "$pre_impl_errors" -eq 0 ] && [ "$sensitive_gate_errors" -eq 0 ] && [ "$sow_evidence_errors" -eq 0 ] && [ "$todo_untracked_count" -eq 0 ] && [ "$skill_classification_warnings" -eq 0 ]; then
   echo "  ${GREEN}=== SOW initialization complete and clean. ===${NC}"
   exit 0
-elif $initialized && [ "$sections_missing" -eq 0 ] && [ "$sensitive_warning_missing" -eq 0 ] && [ "$agents_warning_missing" -eq 0 ] && [ "$bridge_missing" -eq 0 ] && [ "$sow_dir_missing" -eq 0 ] && [ "$empty_sow_dir_missing_keep" -eq 0 ] && [ "$framework_missing" -eq 0 ] && [ "$sow_status_errors" -eq 0 ] && [ "$pre_impl_errors" -eq 0 ] && [ "$sensitive_gate_errors" -eq 0 ] && [ "$sow_evidence_errors" -eq 0 ] && [ "$todo_untracked_count" -eq 0 ]; then
+elif $initialized && [ "$sections_missing" -eq 0 ] && [ "$sensitive_warning_missing" -eq 0 ] && [ "$agents_warning_missing" -eq 0 ] && [ "$bridge_missing" -eq 0 ] && [ "$sow_dir_missing" -eq 0 ] && [ "$empty_sow_dir_missing_keep" -eq 0 ] && [ "$framework_errors" -eq 0 ] && [ "$sow_status_errors" -eq 0 ] && [ "$pre_impl_errors" -eq 0 ] && [ "$sensitive_gate_errors" -eq 0 ] && [ "$sow_evidence_errors" -eq 0 ] && [ "$todo_untracked_count" -eq 0 ]; then
   echo "  ${YELLOW}=== SOW initialization structurally complete with skill classification warning(s):${NC}"
   echo "    ${YELLOW}- ${skill_classification_warnings} non-project skill director(y/ies) need classification in AGENTS.md${NC}"
   echo "    ${YELLOW}- Runtime input skills should be renamed/wrapped as .agents/skills/project-*/${NC}"
@@ -654,6 +774,7 @@ elif $initialized; then
   [ "$sow_dir_missing" -gt 0 ] && echo "    ${YELLOW}- ${sow_dir_missing} SOW directory(ies) missing${NC}"
   [ "$empty_sow_dir_missing_keep" -gt 0 ] && echo "    ${YELLOW}- ${empty_sow_dir_missing_keep} empty SOW directory(ies) missing .gitkeep/.keep${NC}"
   [ "$framework_missing" -gt 0 ] && echo "    ${YELLOW}- ${framework_missing} project-local framework file(s) missing${NC}"
+  [ "$project_skill_errors" -gt 0 ] && echo "    ${YELLOW}- required project skill check(s) failed${NC}"
   [ "$sow_status_mismatch" -gt 0 ] && echo "    ${YELLOW}- ${sow_status_mismatch} SOW status/directory mismatch(es)${NC}"
   [ "$sow_status_missing" -gt 0 ] && echo "    ${YELLOW}- ${sow_status_missing} SOW file(s) missing Status line${NC}"
   [ "$sow_template_pre_impl_missing" -gt 0 ] && echo "    ${YELLOW}- project-local SOW template missing Pre-Implementation Gate${NC}"
@@ -668,7 +789,7 @@ elif $initialized; then
   [ "$todo_untracked_count" -gt 0 ] && echo "    ${YELLOW}- ${todo_untracked_count} untracked orphan TODO file(s) at project root${NC}"
   [ "$skill_classification_warnings" -gt 0 ] && echo "    ${YELLOW}- ${skill_classification_warnings} non-project skill director(y/ies) need classification${NC}"
   echo "  ${YELLOW}    Repair non-destructively using the project-local AGENTS.md and .agents/sow/SOW.template.md.${NC}"
-  exit 0
+  exit 1
 else
   echo "  ${YELLOW}=== SOW NOT initialized. Install a project-local SOW framework before using SOWs here. ===${NC}"
   if [ ! -f ./AGENTS.md ]; then

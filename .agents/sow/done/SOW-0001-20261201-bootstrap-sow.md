@@ -39,8 +39,9 @@ Unknowns:
 
 ### Acceptance Criteria
 
-- `AGENTS.md` carries the SOW runtime contract and every pre-existing rule, verbatim. Verified by
-  comparing the preserved sections with the previous file.
+- `AGENTS.md` carries the SOW runtime contract and every pre-existing rule with its body text
+  unchanged; headings may move under the new structure. Verified by comparing the preserved
+  sections with the previous file.
 - Cross-tool bridges exist: `CLAUDE.md -> AGENTS.md`, `GEMINI.md -> AGENTS.md`,
   `.claude/skills -> ../.agents/skills`. Verified with `ls -l` and the local audit.
 - `.agents/sow/{specs,pending,current,done}/`, `SOW.template.md` and `audit.sh` exist. Verified by
@@ -62,7 +63,7 @@ Current state:
 Risks:
 
 - Losing or rewording existing rules while merging the template. Mitigated by moving the sections
-  verbatim (heading level only) and listing them in Preservation Notes.
+  with unchanged body text (one heading renamed, four demoted) and listing them in Preservation Notes.
 
 ## Pre-Implementation Gate
 
@@ -137,7 +138,7 @@ Open decisions:
 - Installed `.agents/sow/` (template, audit, directories with placeholders), `.agents/skills/`,
   `.claude/skills`, `CLAUDE.md` and `GEMINI.md`.
 - Merged the runtime contract into `AGENTS.md`; added Project-specific commands; preserved the four
-  rule sections verbatim and recorded them in Preservation Notes.
+  rule sections with unchanged body text and recorded the heading changes in Preservation Notes.
 
 ## Validation
 

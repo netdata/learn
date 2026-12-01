@@ -286,8 +286,9 @@ Output/reference skills: none.
   node test runners: `npm run test:run`. The standalone link checker has its own dependencies and
   tests: `npm ci --prefix scripts/link-integrity --ignore-scripts` then
   `node --test tests/link_integrity.test.mjs`.
-- Ingest tests (Python, pinned in `.learn_environment/ingest-requirements.txt`): run `pytest` from
-  `ingest/`.
+- Ingest tests: install the runtime dependencies pinned in
+  `.learn_environment/ingest-requirements.txt` plus `pytest` (not pinned there), then run `pytest`
+  from `ingest/`.
 - Redirect rules: hand-maintained rules live in `static.toml`; the static section of `netlify.toml`
   mirrors it, and the dynamic section is written by `ingest/autogenerateRedirects.py`.
   `config/redirect-policy.json` and `scripts/verify-redirect-graph.js` are the redirect gates.

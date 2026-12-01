@@ -45,7 +45,10 @@ Unknowns:
 
 ## Pre-Implementation Gate
 
-Status: not started. Blocked on the user's decision (see Unknowns).
+Status: needs-user-decision
+
+The gate's sections are filled once the user decides between failing the build and rewriting the
+chains in the generator (see Unknowns); until then there is no plan to gate.
 
 ## Implications And Decisions
 

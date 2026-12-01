@@ -31,7 +31,8 @@ Facts:
   link to a redirect source; the standalone job is the required GitHub check.
 - Both inventories in `.github/workflows/rendered-link-integrity.yml` are built by the pull
   request's own checker (it copies `scripts/link-integrity/` before switching to the merge base),
-  so the inventory can gain a required field without a compatibility path.
+  so fresh runs always carry the new field; older inventory files are still accepted by the advisory
+  jobs (decision 3).
 
 Inferences:
 
@@ -79,7 +80,8 @@ Evidence reviewed:
 
 Affected contracts and surfaces:
 
-- The inventory JSON (new required `redirect_rules` array; `redirect_sources` kept), the same-site
+- The inventory JSON (new `redirect_rules` array, required only by the same-site check;
+  `redirect_sources` kept), the same-site
   job's findings (new optional `resolved_path`), and its tests. The cross-site and third-party jobs
   read neither field.
 

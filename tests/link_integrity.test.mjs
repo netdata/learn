@@ -224,6 +224,19 @@ test('matches exact redirect rules with or without a trailing slash, as Netlify 
   assert.deepEqual(checkSameSite(subject), {checked: 2, findings: []});
 });
 
+test('matches parameter rules with or without a trailing slash and resolves dot segments', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/files/report',
+    'https://www.netdata.cloud/files/report/',
+    'https://www.netdata.cloud/dotted',
+  ]});
+  subject.redirect_rules = [
+    {from: '/files/:name', to: '/'},
+    {from: '/dotted', to: '/new/../'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
+});
+
 test('keeps encoded reserved characters in a wildcard capture as path data', () => {
   const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
   subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});

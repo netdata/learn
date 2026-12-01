@@ -206,6 +206,17 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph(options(filename))).toThrow(message);
   });
 
+  it('rejects a section inventory whose routes differ only by a trailing slash', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'learn-redirect-policy-'));
+    temporaryDirectories.push(directory);
+    const policy = JSON.parse(await fs.readFile(path.join(root, 'config/redirect-policy.json'), 'utf8'));
+    policy.snmp_traps.historical_suffixes = policy.snmp_traps.historical_suffixes
+      .map((suffix) => (suffix === '/alerts' ? '/quick-start/' : suffix));
+    const policyPath = path.join(directory, 'redirect-policy.json');
+    await fs.writeFile(policyPath, JSON.stringify(policy));
+    expect(() => verifyRedirectGraph({...options(), policyPath})).toThrow(/exactly 18 unique routes/);
+  });
+
   it('rejects an earlier wildcard that shadows a later exact rule', async () => {
     const filename = await mutatedNetlify((text) => text.replace(
       '# section: dynamic << START',

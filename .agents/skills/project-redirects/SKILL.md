@@ -6,7 +6,8 @@ description: "Mandatory workflow when adding, changing or removing Netlify redir
 
 ## Purpose
 
-Keeps redirect batches correct: every rule lands on a rendered page in one hop, wildcards stay
+Keeps redirect batches correct: every same-site rule lands on a rendered page in one hop (rules to
+other hosts are only checked as valid URLs), wildcards stay
 bounded to relocated sections whose whole historical inventory is pinned and verified, and the two
 redirect files stay in sync. Beyond the pinned inventory, a section wildcard also aliases every
 page added later under the new prefix, and forwards unknown children to the new prefix, where they
@@ -33,23 +34,28 @@ Do not use this skill for:
 - Netlify applies the first matching rule. A wildcard placed before an exact rule it matches makes
   that rule dead, and the verifier fails with "shadowed by wildcard".
 - When a static wildcard whose destination ends in `:splat` covers a generated rule and the
-  wildcard's expanded target equals the generated target, the ingest generator drops the generated rule; if the targets differ it raises
-  an error (`ingest/autogenerateRedirects.py`, `write_netlify_config`). Until the next ingest,
-  remove the covered generated rule from `netlify.toml` yourself (or regenerate with the script's
-  `--refresh-current` path), or the verifier reports the shadowing (SOW-0002).
+  wildcard's expanded target equals the generated target, the ingest generator drops the generated
+  rule; if the targets differ it raises an error (`ingest/autogenerateRedirects.py`,
+  `write_netlify_config`). When the targets match, remove the covered generated rule from
+  `netlify.toml` yourself until the next ingest (or regenerate with the script's `--refresh-current`
+  path), or the verifier reports the shadowing (SOW-0002). When they differ, decide the intended
+  destination first and change the wildcard or add an exact exception ahead of it; removing the
+  generated rule alone silently changes where that page goes.
 - The verifier rejects exact-rule chains, targets that do not render, sources that shadow rendered routes, and
   returned retired wildcards (`retired_wildcard_sources`). Relocated sections (`network_flows`,
-  `snmp_traps`) pin their full pre-move inventory in the policy. For wildcards it probes the pinned
-  routes and one synthetic suffix only, so it does not see a wildcard child that lands on another
-  rule's source (a two-hop chain); check those overlaps by hand (SOW-0004).
+  `snmp_traps`) pin their full pre-move inventory in the policy. For `:splat` wildcards it probes the
+  pinned routes and one synthetic suffix only, so it can miss another child that lands on another
+  rule's source (a two-hop chain); check those overlaps by hand (SOW-0004). A wildcard with a fixed
+  destination is checked like an exact rule.
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
 - The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.
 
 ## Best Practices
 
-- Prefer exact rules. A wildcard is right only for a whole relocated section where every old child
-  has a new counterpart (the Network Flows and SNMP Traps moves).
+- Prefer exact rules. A wildcard is right for a whole relocated section where every old child has a
+  new counterpart (the Network Flows and SNMP Traps moves), or for decoding a literal `&amp;`
+  segment across a section (the notifications and authentication wildcards).
 - Before adding a wildcard, measure what it would catch: in SOW-0002 a `/docs/agent/*` rule would
   have turned about 1,550 requested dead paths into 301s ending on a 404.
 - Use the history of this repository to decide whether a path was a real page (`git log` on
@@ -59,8 +65,10 @@ Do not use this skill for:
   A 301 followed by a 200 does not prove the subject matches: read the old page (from git history)
   and the target before choosing. A removed collector whose module no longer exists goes to
   `/docs/collecting-metrics`, never to a sibling collector of the same plugin (SOW-0002: Zabbix).
-- Append a batch at the end of the static section under a dated comment that says what the batch is
-  and how targets were chosen.
+- Add a batch under a dated comment that says what the batch is and how targets were chosen. Netlify
+  uses the first match, so any rule whose source an earlier wildcard also matches must go above that
+  wildcard (as SOW-0002 did for the `&amp;` exceptions); the rest can go at the end of the static
+  section.
 
 ## Bad Practices
 

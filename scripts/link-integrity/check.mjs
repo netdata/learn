@@ -251,7 +251,7 @@ function compileRedirectPattern(pattern) {
     }
     expression += character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
-  return {regex: new RegExp(`${expression}$`), names, exact: names.length === 0};
+  return {regex: new RegExp(`${expression}$`), names, exact: names.length === 0, splat: names.includes('splat')};
 }
 
 export function redirectMatches(pathname, patterns) {
@@ -262,13 +262,18 @@ function withoutTrailingSlash(pathname) {
   return pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
 
-// Netlify matches an exact rule with or without a trailing slash; wildcard and parameter rules
-// match as written.
+// Netlify normalizes a trailing slash before matching. Exact and parameter rules therefore match
+// either spelling; a splat already captures whatever follows its prefix.
 function matchCompiledRule(compiled, pathname) {
   if (compiled.exact) {
     return withoutTrailingSlash(compiled.from) === withoutTrailingSlash(pathname) ? {} : null;
   }
-  const match = compiled.regex.exec(pathname);
+  if (!compiled.splat && !compiled.slashless) {
+    compiled.slashless = compileRedirectPattern(withoutTrailingSlash(compiled.from)).regex;
+  }
+  const match = compiled.splat
+    ? compiled.regex.exec(pathname)
+    : compiled.slashless.exec(withoutTrailingSlash(pathname));
   if (!match) return null;
   return Object.fromEntries(compiled.names.map((name, position) => [name, match[position + 1]]));
 }
@@ -295,7 +300,8 @@ function redirectDestination(template, captures, site) {
   }
   const pathOnly = pathTemplate || '/';
   if (!pathOnly.startsWith('/')) throw new LinkIntegrityError(`redirect destination is not a path: ${template}`);
-  const pathname = normalizeUrlPath(pathOnly).replace(/:([a-z0-9_]+)/gi, (whole, name) =>
+  // Resolve "." and ".." in the rule's own path first; captures come from already-normalized links.
+  const pathname = normalizeUrlPath(new URL(pathOnly, site).pathname).replace(/:([a-z0-9_]+)/gi, (whole, name) =>
     Object.hasOwn(captures, name) ? captures[name] : whole);
   return {pathname, fragment: hashTemplate === undefined ? null : decodeFragment(`#${hashTemplate}`)};
 }
