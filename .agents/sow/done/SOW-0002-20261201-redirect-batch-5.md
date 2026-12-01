@@ -168,7 +168,7 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- Deploy preview of the pull request at commit `2608c619e` (rules unchanged after it): 406 checks (381 new exact rules, 8 `&amp;` paths, 17 SNMP
+- Deploy preview of the pull request at commit `a5228cd64` (rules unchanged after it): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
   Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
 - Build gates: 4,319 redirects verified, 60 historical routes of relocated sections, rendered links
   clean, site gate clean against its baseline.
