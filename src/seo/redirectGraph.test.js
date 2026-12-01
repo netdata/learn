@@ -124,6 +124,21 @@ describe('Netlify redirect graph gate', () => {
     expect(ruleMatches({from: '/docs/network-flows/*'}, '/docs/network-flows-archive/example')).toBe(false);
   });
 
+  it('sends both escaped spellings of the auth integrations pages to the same decoded page', async () => {
+    const rules = parseRedirects(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
+    const decoded = '/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&-authorization-integrations';
+    const escaped = [
+      '/docs/netdata-cloud/authentication-&amp;-authorization/cloud-authentication-&amp;-authorization-integrations',
+      '/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&amp;-authorization-integrations',
+    ];
+    for (const source of escaped) {
+      expect(firstMatch(rules, source)).toMatchObject({target: decoded});
+      for (const child of ['/okta-sso', '/scim', '/oidc']) {
+        expect(firstMatch(rules, source + child)).toMatchObject({target: decoded + child});
+      }
+    }
+  });
+
   it('redirects every SNMP Traps page to its relocated route through an exact root and a bounded wildcard', async () => {
     const rules = parseRedirects(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
     expect(firstMatch(rules, '/docs/snmp-traps')).toMatchObject({
@@ -179,7 +194,7 @@ describe('Netlify redirect graph gate', () => {
     ['source fragment', '/test/fragment#part', '/docs/getting-started', /Malformed redirect source/],
     ['target query', '/test/target-query', '/docs/getting-started?value=1', /Malformed redirect target/],
     ['target fragment', '/test/target-fragment', '/docs/getting-started#part', /Malformed redirect target/],
-    ['active wildcard source', '/docs/netdata-ai/investigations/*', '/docs/getting-started', /Wildcard redirect source shadows rendered route/],
+    ['active wildcard source', '/docs/netdata-ai/insights/*', '/docs/getting-started', /Wildcard redirect source shadows rendered route/],
     ['wildcard to exact chain', '/test/wild/*', '/docs/rest-api/netdata-badges', /chain or cycle/],
     ['wildcard self-cycle', '/test/self/*', '/test/self/:splat', /chain or cycle/],
   ])('fails closed on a %s mutation', async (_name, from, to, message) => {

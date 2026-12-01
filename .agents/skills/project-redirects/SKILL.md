@@ -8,8 +8,9 @@ description: "Mandatory workflow when adding, changing or removing Netlify redir
 
 Keeps redirect batches correct: every rule lands on a rendered page in one hop, wildcards stay
 bounded to relocated sections whose whole historical inventory is pinned and verified, and the two
-redirect files stay in sync. A wildcard still forwards unknown children (`:splat`) to their new
-prefix, where they 404 as they did before; it never broadens that set.
+redirect files stay in sync. Beyond the pinned inventory, a section wildcard also aliases every
+page added later under the new prefix, and forwards unknown children to the new prefix, where they
+still answer 404.
 
 ## Scope
 
@@ -31,8 +32,11 @@ Do not use this skill for:
   `# section: static << START` and `# section: static << END`) must be identical to it; edit both.
 - Netlify applies the first matching rule. A wildcard placed before an exact rule it matches makes
   that rule dead, and the verifier fails with "shadowed by wildcard".
-- When a static wildcard covers a generated rule, the ingest generator drops that generated rule;
-  drop it from `netlify.toml` by hand too, or the verifier reports the shadowing (SOW-0002).
+- When a static wildcard covers a generated rule and the wildcard's expanded target equals the
+  generated target, the ingest generator drops the generated rule; if the targets differ it raises
+  an error (`ingest/autogenerateRedirects.py`, `write_netlify_config`). Until the next ingest,
+  remove the covered generated rule from `netlify.toml` yourself (or regenerate with the script's
+  `--refresh-current` path), or the verifier reports the shadowing (SOW-0002).
 - The verifier rejects chains, targets that do not render, sources that shadow rendered routes, and
   returned retired wildcards (`retired_wildcard_sources`). Relocated sections (`network_flows`,
   `snmp_traps`) pin their full pre-move inventory in the policy.
@@ -81,7 +85,8 @@ Before claiming done:
   pinned wildcard list in `src/seo/renderedLinks.test.js` when adding a wildcard.
 - On the pull request's deploy preview, every new source answers 301 to its target and ends on 200
   after one hop.
-- Delete `build/` after validation.
+- Delete `build/` after the build gates and tests have run: `src/seo/redirectGraph.test.js` reads
+  it.
 
 ## Evidence
 

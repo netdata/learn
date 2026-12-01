@@ -143,7 +143,8 @@ Open decisions:
 
 Acceptance criteria evidence:
 
-- Preserved sections compared with the previous `AGENTS.md`: identical text apart from heading level.
+- Preserved sections compared with the previous `AGENTS.md`: body text identical; `## Repository purpose`
+  was renamed `## Goals` and the four rule headings were demoted one level.
 - Bridges and directories present; local audit result recorded below.
 
 Tests or equivalent validation:
@@ -152,7 +153,7 @@ Tests or equivalent validation:
 
 Real-use evidence:
 
-- No runnable path: the change is agent instructions only.
+- The local audit is the runnable part of this change; its run is recorded above.
 
 Reviewer findings:
 

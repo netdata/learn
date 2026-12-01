@@ -71,6 +71,7 @@ sensitive_scan_files() {
   [ -f ./AGENTS.md.pre-sow.bak ] && printf '%s\n' ./AGENTS.md.pre-sow.bak
   [ -f ./SKILL.md ] && printf '%s\n' ./SKILL.md
   [ -f ./SOW-status.md ] && printf '%s\n' ./SOW-status.md
+  [ -f ./.agents/sow/SOW.template.md ] && printf '%s\n' ./.agents/sow/SOW.template.md
   for sow_dir in ./.agents/sow/pending ./.agents/sow/current ./.agents/sow/done ./.agents/sow/specs; do
     [ -d "$sow_dir" ] && find "$sow_dir" -type f -name '*.md' 2>/dev/null
   done

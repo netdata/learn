@@ -2048,11 +2048,11 @@
 
 [[redirects]]
   from="/docs/netdata-ai/mcp/mcp-clients/netdata-web-client"
-  to="/docs/netdata-ai/mcp"
+  to="/docs/netdata-ai/mcp/supported-ai-clients"
 
 [[redirects]]
   from="/docs/netdata-ai/troubleshooting/troubleshoot-button"
-  to="/docs/netdata-ai/troubleshooting"
+  to="/docs/netdata-ai/investigations/custom-investigations"
 
 [[redirects]]
   from="/docs/netdata-cloud/authentication-and-authorization/api-tokens"

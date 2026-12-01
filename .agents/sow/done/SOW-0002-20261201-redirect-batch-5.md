@@ -28,8 +28,9 @@ Facts:
 - The sheet listed 9 unfixed Learn URLs with backlinks.
 - The SEO evidence server listed 4 more dead Learn URLs with live backlinks and 285 dead addresses
   requested by assistants, crawlers or people (Cloudflare and analytics, 2026-10-30..2026-11-26).
-- The SNMP Traps section had moved under Network Performance Monitoring with only its root
-  redirected; all 17 subpages answered 404.
+- The SNMP Traps section had moved under Network Performance Monitoring. Only its root and, through
+  one generated rule, `/snmp-trap-profile-format` were redirected; the other 16 subpages answered
+  404.
 - Existing `&amp;` authentication rules redirected to an address still containing `&amp;`, which
   answered 404.
 
@@ -137,6 +138,11 @@ User decisions (2026-12-01):
 4. Learn targets for Docker, Proxmox VE, AWS Kinesis and TimescaleDB (not the www integration pages).
 5. Favicon rules: yes.
 
+6. SOW record (user decision 2A, 2026-12-01): the redirect implementation was committed before
+   this repository had a SOW system; the user then asked for the bootstrap and for this SOW to be
+   added to the same pull request. The SOW therefore closes in a later commit of that pull request
+   than the implementation, an explicit exception to the one-commit rule in `AGENTS.md`.
+
 Target choices made within those decisions: removed collectors go to `/docs/collecting-metrics`
 (as the policy already does for `energid`); developer internals go to the developer corner; removed
 Prometheus-exporter integrations go to the generic Prometheus endpoint page; `/contribute/license`
@@ -182,13 +188,32 @@ Reviewer findings:
   two routes; fixed by counting normalised full source paths.
 - Independent review (P2): the former Zabbix Preprocessing page redirected to the Nagios page, a
   different collector of the same plugin; the Zabbix module no longer exists, so it now goes to
-  `/docs/collecting-metrics` like the other removed collectors. Same-failure search over all 84
-  non-`/docs/agent/` rules: no other target names a different subject (category pages go to their
+  `/docs/collecting-metrics` like the other removed collectors. Same-failure search over the 84 rules
+  outside the 302-rule `/docs/agent/` batch: no other target names a different subject (category pages go to their
   parent or, for FTP servers, to ProFTPD, the category's only collector per the ingest that moved it).
 - Independent review (P2): `.agents/sow/audit.sh` skipped `.agents/sow/done/` in its default
   sensitive-data scan, so a completed SOW escaped the check; `done/` is now scanned.
 - Independent review (P3): skill wording overstated what the wildcard guarantees, and the spec
   rationale below was imprecise; both corrected.
+- Independent review, second round (P2): the former Troubleshoot with AI Button page now goes to
+  Custom Investigations, which documents that button; the former Netdata Web Client guide now goes
+  to Supported AI Clients, which lists it. Both had pointed at broader parents.
+- Second round, consequence: the new Custom Investigations target made the existing "active
+  wildcard source" mutation test hit the chain check before the shadow check; its fixture now uses
+  `/docs/netdata-ai/insights/*`, a rendered section no rule targets, so it still tests shadowing.
+- Second round (P2): a test now asserts the destination of both escaped spellings of the auth
+  integrations page and its three children, so dropping `:splat` fails the suite.
+- Second round (P2): the SOW close happened in a later commit than the implementation; recorded as
+  decision 6 above.
+- Second round, not changed here: the standalone link-integrity job treats any path under a
+  redirect wildcard as existing (`scripts/link-integrity/check.mjs`), so a mistyped link under
+  `/docs/snmp-traps/` would pass it; the strict rendered-link gate in the Netlify build still fails
+  any rendered link to a wildcard source. This is the existing behavior for every wildcard (Network
+  Flows included) and was reported to the user as a separate decision.
+- Second round, not changed here: the audit script, copied unchanged apart from the scan list from
+  the bootstrap skill, can report a clean verdict when a scan cannot read a file, when a runtime
+  skill lacks `SKILL.md`, and counts the template's empty Regression Log heading; reported to the
+  user for the shared skill. The template is now included in the sensitive-data scan.
 - Independent review, outside this SOW: the rendered-link checker compares exact redirect sources
   without trailing-slash normalisation (pre-existing on master); reported to the user, not changed.
 
