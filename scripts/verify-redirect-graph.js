@@ -240,22 +240,30 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
     }
   }
 
-  const flows = policy.network_flows;
-  if (flows.historical_suffixes.length !== 42 || new Set(flows.historical_suffixes).size !== 42) {
-    throw new Error('Network Flows historical inventory must contain exactly 42 unique routes');
-  }
-  for (const suffix of flows.historical_suffixes) {
-    const source = flows.source_prefix + suffix;
-    const expected = flows.target_prefix + suffix;
-    const match = matchRedirect(source);
-    if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
-      throw new Error(`Historical Network Flows route is not terminal: ${source} -> ${expected}`);
+  // Each relocated section pins its complete pre-move inventory, so a wildcard regression cannot hide a lost page.
+  const sectionMoves = [
+    {label: 'Network Flows', move: policy.network_flows, size: 42},
+    {label: 'SNMP Traps', move: policy.snmp_traps, size: 18},
+  ];
+  let historicalRoutes = 0;
+  for (const {label, move, size} of sectionMoves) {
+    if (move.historical_suffixes.length !== size || new Set(move.historical_suffixes).size !== size) {
+      throw new Error(`${label} historical inventory must contain exactly ${size} unique routes`);
     }
+    for (const suffix of move.historical_suffixes) {
+      const source = move.source_prefix + suffix;
+      const expected = move.target_prefix + suffix;
+      const match = matchRedirect(source);
+      if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
+        throw new Error(`Historical ${label} route is not terminal: ${source} -> ${expected}`);
+      }
+    }
+    const adjacent = `${move.source_prefix}-archive/example`;
+    if (matchRedirect(adjacent)) throw new Error(`${label} wildcard matches adjacent prefix: ${adjacent}`);
+    historicalRoutes += size;
   }
-  const adjacent = `${flows.source_prefix}-archive/example`;
-  if (matchRedirect(adjacent)) throw new Error(`Network Flows wildcard matches adjacent prefix: ${adjacent}`);
 
-  return {rules: rules.length, routes: routes.size, historicalRoutes: flows.historical_suffixes.length};
+  return {rules: rules.length, routes: routes.size, historicalRoutes};
 }
 
 if (require.main === module) {
@@ -266,7 +274,7 @@ if (require.main === module) {
       publishDir: path.resolve(process.argv[4] || 'build'),
       policyPath: path.resolve(process.argv[5] || 'config/redirect-policy.json'),
     });
-    console.log(`Verified ${result.rules} redirects against ${result.routes} published routes and ${result.historicalRoutes} historical Network Flows routes.`);
+    console.log(`Verified ${result.rules} redirects against ${result.routes} published routes and ${result.historicalRoutes} historical routes of relocated sections.`);
   } catch (error) {
     console.error(`Redirect graph verification failed: ${error.message}`);
     process.exitCode = 1;

@@ -51,6 +51,30 @@
       "/visualization/time-series"
     ]
   },
+  "snmp_traps": {
+    "source_prefix": "/docs/snmp-traps",
+    "target_prefix": "/docs/network-performance-monitoring/snmp-traps",
+    "historical_suffixes": [
+      "",
+      "/alerts",
+      "/anti-patterns",
+      "/configuration",
+      "/enrichment",
+      "/field-reference",
+      "/forwarding-to-siem",
+      "/installation",
+      "/investigation-playbooks",
+      "/journal-and-querying",
+      "/metrics",
+      "/quick-start",
+      "/sizing-and-capacity-planning",
+      "/snmp-trap-profile-format",
+      "/trap-profiles",
+      "/troubleshooting",
+      "/usage-and-output",
+      "/validation-and-data-quality"
+    ]
+  },
   "retired_wildcard_sources": [
     "/docs/cloud/monitoring/*",
     "/docs/agent/zh/docs/*",

@@ -56,6 +56,27 @@ async function mutatedNetlify(transform) {
   return filename;
 }
 
+const historicalSnmpTrapSuffixes = [
+  '',
+  '/alerts',
+  '/anti-patterns',
+  '/configuration',
+  '/enrichment',
+  '/field-reference',
+  '/forwarding-to-siem',
+  '/installation',
+  '/investigation-playbooks',
+  '/journal-and-querying',
+  '/metrics',
+  '/quick-start',
+  '/sizing-and-capacity-planning',
+  '/snmp-trap-profile-format',
+  '/trap-profiles',
+  '/troubleshooting',
+  '/usage-and-output',
+  '/validation-and-data-quality',
+];
+
 function appendRule(text, from, to) {
   return text.replace(
     '# section: dynamic << END',
@@ -69,12 +90,17 @@ afterEach(async () => {
 
 describe('Netlify redirect graph gate', () => {
   it('verifies the complete current graph', () => {
-    expect(verifyRedirectGraph(options())).toMatchObject({historicalRoutes: 42});
+    expect(verifyRedirectGraph(options())).toMatchObject({historicalRoutes: 60});
   });
 
   it('enumerates all 42 routes moved by the Network Flows relocation', async () => {
     const policy = JSON.parse(await fs.readFile(path.join(root, 'config/redirect-policy.json'), 'utf8'));
     expect(policy.network_flows.historical_suffixes).toEqual(historicalNetworkFlowSuffixes);
+  });
+
+  it('enumerates all 18 routes moved by the SNMP Traps relocation', async () => {
+    const policy = JSON.parse(await fs.readFile(path.join(root, 'config/redirect-policy.json'), 'utf8'));
+    expect(policy.snmp_traps.historical_suffixes).toEqual(historicalSnmpTrapSuffixes);
   });
 
   it('pins every archived request previously handled by the retired wildcard classes', async () => {
@@ -96,6 +122,17 @@ describe('Netlify redirect graph gate', () => {
     });
     expect(firstMatch(rules, '/docs/network-flows-archive/example')).toBeNull();
     expect(ruleMatches({from: '/docs/network-flows/*'}, '/docs/network-flows-archive/example')).toBe(false);
+  });
+
+  it('redirects every SNMP Traps page to its relocated route through an exact root and a bounded wildcard', async () => {
+    const rules = parseRedirects(await fs.readFile(path.join(root, 'netlify.toml'), 'utf8'));
+    expect(firstMatch(rules, '/docs/snmp-traps')).toMatchObject({
+      target: '/docs/network-performance-monitoring/snmp-traps',
+    });
+    expect(firstMatch(rules, '/docs/snmp-traps/quick-start')).toMatchObject({
+      target: '/docs/network-performance-monitoring/snmp-traps/quick-start',
+    });
+    expect(firstMatch(rules, '/docs/snmp-traps-archive/example')).toBeNull();
   });
 
   it('permanently redirects the obsolete Ask Netdata route in one hop', async () => {
