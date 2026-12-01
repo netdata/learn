@@ -234,7 +234,7 @@ Reviewer findings:
   sent it through two hops.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
-  resolves dot segments in destinations; the redirects skill states where a batch must go relative
+  resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative
   to earlier wildcards, the `&amp;` decoding wildcards, the `:splat` limit of the chain check, and
   what to do when a generated rule's target differs; `AGENTS.md` states that pytest is installed
   separately; a redirect contract spec was added (see the artifact maintenance gate); SOW-0001

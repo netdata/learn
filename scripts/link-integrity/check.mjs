@@ -251,7 +251,7 @@ function compileRedirectPattern(pattern) {
     }
     expression += character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
-  return {regex: new RegExp(`${expression}$`), names, exact: names.length === 0, splat: names.includes('splat')};
+  return {regex: new RegExp(`${expression}$`), names, exact: names.length === 0, splat: pattern.includes('*')};
 }
 
 export function redirectMatches(pathname, patterns) {
@@ -292,7 +292,8 @@ function compiledRules(rules) {
 // Captures are already-decoded path data. They are substituted into the decoded destination path
 // and never re-parsed as a URL, so an encoded "?" or "#" in a link stays part of its path.
 function redirectDestination(template, captures, site) {
-  const parts = template.match(/^(?:https?:\/\/([^/?#]+))?([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/i);
+  // "//host/path" is protocol-relative: its authority is a host, never part of the path.
+  const parts = template.match(/^(?:(?:https?:)?\/\/([^/?#]+))?([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/i);
   if (!parts) throw new LinkIntegrityError(`redirect destination is malformed: ${template}`);
   const [, host, pathTemplate, hashTemplate] = parts;
   if (host && !sameHostname(new URL(`https://${host}`).hostname, site.hostname)) {

@@ -237,6 +237,20 @@ test('matches parameter rules with or without a trailing slash and resolves dot 
   assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
 });
 
+test('treats a protocol-relative destination as its host and a named splat as a parameter', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/away',
+    'https://www.netdata.cloud/local',
+    'https://www.netdata.cloud/files/report/',
+  ]});
+  subject.redirect_rules = [
+    {from: '/away', to: '//example.com/guide/'},
+    {from: '/local', to: '//www.netdata.cloud/'},
+    {from: '/files/:splat', to: '/'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
+});
+
 test('keeps encoded reserved characters in a wildcard capture as path data', () => {
   const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
   subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});
