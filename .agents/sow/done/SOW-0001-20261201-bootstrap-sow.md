@@ -148,7 +148,7 @@ Acceptance criteria evidence:
 
 Tests or equivalent validation:
 
-- `bash .agents/sow/audit.sh` (result in the bootstrap commit's PR description).
+- `bash .agents/sow/audit.sh`: "SOW initialization complete and clean".
 
 Real-use evidence:
 

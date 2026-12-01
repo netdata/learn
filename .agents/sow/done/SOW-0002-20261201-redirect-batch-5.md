@@ -180,6 +180,17 @@ Reviewer findings:
   temporary.
 - CodeRabbit: section inventories counted distinct suffix strings, so `/x` and `/x/` would pass as
   two routes; fixed by counting normalised full source paths.
+- Independent review (P2): the former Zabbix Preprocessing page redirected to the Nagios page, a
+  different collector of the same plugin; the Zabbix module no longer exists, so it now goes to
+  `/docs/collecting-metrics` like the other removed collectors. Same-failure search over all 84
+  non-`/docs/agent/` rules: no other target names a different subject (category pages go to their
+  parent or, for FTP servers, to ProFTPD, the category's only collector per the ingest that moved it).
+- Independent review (P2): `.agents/sow/audit.sh` skipped `.agents/sow/done/` in its default
+  sensitive-data scan, so a completed SOW escaped the check; `done/` is now scanned.
+- Independent review (P3): skill wording overstated what the wildcard guarantees, and the spec
+  rationale below was imprecise; both corrected.
+- Independent review, outside this SOW: the rendered-link checker compares exact redirect sources
+  without trailing-slash normalisation (pre-existing on master); reported to the user, not changed.
 
 Same-failure search:
 
@@ -196,14 +207,16 @@ Artifact maintenance gate:
 
 - AGENTS.md: Project Skills Index updated.
 - Runtime project skills: `project-redirects` added.
-- Specs: none; redirect rules are configuration, not product behavior described by a spec.
+- Specs: none. Redirects do change a public URL contract, but its authoritative, executable record
+  is `static.toml` plus `config/redirect-policy.json`, enforced by `scripts/verify-redirect-graph.js`
+  on every build; a prose spec would duplicate them and drift.
 - End-user/operator docs: unaffected; no published page changes.
 - End-user/operator skills: none exist.
 - SOW lifecycle: completed in `done/` in the pull request that carries the work.
 
 Specs update:
 
-- None, as above.
+- None; see the artifact maintenance gate above.
 
 Project skills update:
 

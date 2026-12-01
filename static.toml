@@ -1935,7 +1935,7 @@
 
 [[redirects]]
   from="/docs/collecting-metrics/applications/zabbix-preprocessing"
-  to="/docs/collecting-metrics/collectors/synthetic-testing/nagios-plugins-and-custom-scripts"
+  to="/docs/collecting-metrics"
 
 [[redirects]]
   from="/docs/collecting-metrics/blockchain-servers/energi-core-wallet"

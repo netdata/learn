@@ -6,8 +6,10 @@ description: "Mandatory workflow when adding, changing or removing Netlify redir
 
 ## Purpose
 
-Keeps redirect batches correct: every rule lands on a rendered page in one hop, no wildcard turns
-unknown paths into redirects that end on a 404, and the two redirect files stay in sync.
+Keeps redirect batches correct: every rule lands on a rendered page in one hop, wildcards stay
+bounded to relocated sections whose whole historical inventory is pinned and verified, and the two
+redirect files stay in sync. A wildcard still forwards unknown children (`:splat`) to their new
+prefix, where they 404 as they did before; it never broadens that set.
 
 ## Scope
 
@@ -48,6 +50,9 @@ Do not use this skill for:
   `docs/`, slug and `learn_link` frontmatter, earlier rules). Real former pages and URLs with live
   backlinks get rules; guessed URLs need an explicit user decision.
 - Target the page that covers the same subject today; when none does, the closest parent section.
+  A 301 followed by a 200 does not prove the subject matches: read the old page (from git history)
+  and the target before choosing. A removed collector whose module no longer exists goes to
+  `/docs/collecting-metrics`, never to a sibling collector of the same plugin (SOW-0002: Zabbix).
 - Append a batch at the end of the static section under a dated comment that says what the batch is
   and how targets were chosen.
 
