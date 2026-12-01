@@ -247,7 +247,8 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
   ];
   let historicalRoutes = 0;
   for (const {label, move, size} of sectionMoves) {
-    if (move.historical_suffixes.length !== size || new Set(move.historical_suffixes).size !== size) {
+    const identities = new Set(move.historical_suffixes.map((suffix) => normalizeRoute(move.source_prefix + suffix)));
+    if (move.historical_suffixes.length !== size || identities.size !== size) {
       throw new Error(`${label} historical inventory must contain exactly ${size} unique routes`);
     }
     for (const suffix of move.historical_suffixes) {

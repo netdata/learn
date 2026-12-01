@@ -264,9 +264,15 @@ Skills must be updated during retrospection when:
 
 ### Project Skills Index
 
-No runtime `project-*` skills exist yet. They grow incrementally: a skill is added when a SOW has
-run a repeatable procedure here and its failure modes are known (decision recorded in
+Runtime skills grow incrementally: a skill is added when a SOW has run a repeatable procedure here
+and its failure modes are known (decision recorded in
 `.agents/sow/done/SOW-0001-20261201-bootstrap-sow.md`).
+
+- `.agents/skills/project-redirects/`
+  Trigger: mandatory before adding, changing or removing redirect rules (`static.toml`,
+  `netlify.toml`, `config/redirect-policy.json`, `scripts/verify-redirect-graph.js`).
+  Enforces: exact rules over wildcards, mirrored static sections, rendered one-hop targets, the
+  Node.js 22 build gates and a deploy-preview check of every new rule.
 
 Output/reference skills: none.
 

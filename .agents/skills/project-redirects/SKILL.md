@@ -1,0 +1,93 @@
+---
+name: project-redirects
+description: "Mandatory workflow when adding, changing or removing Netlify redirect rules for learn.netdata.cloud (static.toml, the static section of netlify.toml, config/redirect-policy.json, scripts/verify-redirect-graph.js). Use before choosing redirect targets, adding a wildcard, or claiming a redirect batch is validated."
+---
+# Learn Redirects
+
+## Purpose
+
+Keeps redirect batches correct: every rule lands on a rendered page in one hop, no wildcard turns
+unknown paths into redirects that end on a 404, and the two redirect files stay in sync.
+
+## Scope
+
+Use this skill when:
+
+- adding redirects for dead URLs (backlinks, crawler or assistant requests, moved sections);
+- relocating a docs section whose old paths must keep working;
+- editing `config/redirect-policy.json` or `scripts/verify-redirect-graph.js`.
+
+Do not use this skill for:
+
+- the generated dynamic section of `netlify.toml` (written by `ingest/autogenerateRedirects.py`
+  during ingest; fix its producer, not the output);
+- redirects on www.netdata.cloud (the website repository).
+
+## Mandatory Knowledge
+
+- Hand-maintained rules live in `static.toml`. The static section of `netlify.toml` (between
+  `# section: static << START` and `# section: static << END`) must be identical to it; edit both.
+- Netlify applies the first matching rule. A wildcard placed before an exact rule it matches makes
+  that rule dead, and the verifier fails with "shadowed by wildcard".
+- When a static wildcard covers a generated rule, the ingest generator drops that generated rule;
+  drop it from `netlify.toml` by hand too, or the verifier reports the shadowing (SOW-0002).
+- The verifier rejects chains, targets that do not render, sources that shadow rendered routes, and
+  returned retired wildcards (`retired_wildcard_sources`). Relocated sections (`network_flows`,
+  `snmp_traps`) pin their full pre-move inventory in the policy.
+- The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
+  `&amp;` are real requests from sites that publish escaped links.
+- The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.
+
+## Best Practices
+
+- Prefer exact rules. A wildcard is right only for a whole relocated section where every old child
+  has a new counterpart (the Network Flows and SNMP Traps moves).
+- Before adding a wildcard, measure what it would catch: in SOW-0002 a `/docs/agent/*` rule would
+  have turned about 1,550 requested dead paths into 301s ending on a 404.
+- Use the history of this repository to decide whether a path was a real page (`git log` on
+  `docs/`, slug and `learn_link` frontmatter, earlier rules). Real former pages and URLs with live
+  backlinks get rules; guessed URLs need an explicit user decision.
+- Target the page that covers the same subject today; when none does, the closest parent section.
+- Append a batch at the end of the static section under a dated comment that says what the batch is
+  and how targets were chosen.
+
+## Bad Practices
+
+- Catch-all wildcards over legacy prefixes: they hide 404s behind redirects that still end on a 404.
+- Editing only one of `static.toml` / `netlify.toml`.
+- Rewriting `config/redirect-policy.json` with a JSON dumper: it reformats unrelated arrays; insert
+  text instead.
+
+## Workflow Checklist
+
+1. Collect the dead URLs and their evidence (backlinks, request counts, repository history).
+2. Check each URL live (`curl -s -o /dev/null -w '%{http_code} %{redirect_url}'`) and against the
+   existing rules; drop those already handled.
+3. Choose each target; confirm it is a rendered route and not itself a redirect source.
+4. Write the rules to `static.toml` and mirror the static section into `netlify.toml`.
+5. For a relocated section, add its inventory to the policy and its tests.
+
+## Validation Checklist
+
+Before claiming done:
+
+- `npm run build:netlify` with Node.js 22: the redirect graph, rendered-link and site gates pass.
+- `npx vitest run src/seo` and the ingest redirect tests (`pytest` in `ingest/`) pass; update the
+  pinned wildcard list in `src/seo/renderedLinks.test.js` when adding a wildcard.
+- On the pull request's deploy preview, every new source answers 301 to its target and ends on 200
+  after one hop.
+- Delete `build/` after validation.
+
+## Evidence
+
+- `scripts/verify-redirect-graph.js`: the redirect gates.
+- `ingest/autogenerateRedirects.py` (`write_netlify_config`): static wildcard subsumption.
+- `SOW-0002`: the fifth redirect batch, the wildcard measurement and the preview check.
+
+## Update Rules
+
+Update this skill when:
+
+- a gate, generator or test changes how redirects are validated;
+- a batch finds a new failure mode (encoding, ordering, shadowing);
+- the user changes which URL classes get redirects.

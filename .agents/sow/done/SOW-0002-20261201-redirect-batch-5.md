@@ -1,0 +1,241 @@
+# SOW-0002 - Redirect dead Learn URLs that backlinks, assistants and crawlers still request
+
+## Status
+
+Status: completed
+
+Sub-state: rules merged into the pull request, validated by the build gates, tests and the deploy
+preview.
+
+## Requirements
+
+### Purpose
+
+Recover the search and AI-answer value of dead Learn URLs: links from other sites, and old Learn
+pages that AI assistants and crawlers keep requesting, should land on the page that covers the
+subject today.
+
+### User Request
+
+The SEO team asked (2026-12-01) for 301 redirects on learn.netdata.cloud for the unfixed rows of
+their backlink reclamation sheet. The user then asked to find other Learn 404s or redirects needed,
+using the SEO evidence server.
+
+### Assistant Understanding
+
+Facts:
+
+- The sheet listed 9 unfixed Learn URLs with backlinks.
+- The SEO evidence server listed 4 more dead Learn URLs with live backlinks and 285 dead addresses
+  requested by assistants, crawlers or people (Cloudflare and analytics, 2026-10-30..2026-11-26).
+- The SNMP Traps section had moved under Network Performance Monitoring with only its root
+  redirected; all 17 subpages answered 404.
+- Existing `&amp;` authentication rules redirected to an address still containing `&amp;`, which
+  answered 404.
+
+Inferences:
+
+- Many requested addresses are real former Learn pages that assistants learned in training; serving
+  a 404 loses the answer.
+
+Unknowns:
+
+- None.
+
+### Acceptance Criteria
+
+- Every new rule answers 301 to a rendered page in one hop on the deploy preview.
+- The redirect graph, rendered-link and site gates pass on a Node.js 22 build.
+- The SNMP Traps inventory is pinned in the policy and verified like Network Flows.
+
+## Analysis
+
+Sources checked:
+
+- SEO evidence server: `read-links aspect=to_fix`, `read-pages aspect=dead_with_links`,
+  `read-pages aspect=requested`, and Cloudflare 404 facts by referer.
+- This repository's history: `docs/` paths, slug and `learn_link` frontmatter, earlier redirect rules.
+- The live sitemap and live HTTP answers of every candidate.
+
+Current state:
+
+- 289 candidate addresses were classified: 68 former pages, 165 guessed, 33 `/docs/agent/` prefix
+  paths, 13 SNMP Traps pages, 7 `&amp;` paths, 3 noise.
+- Cloudflare showed 1,886 dead `/docs/agent/` paths since 2026-09-01: 301 of them have a live page
+  at `/docs/<path>`; 1,554 do not (mostly scanner probes and very old collector pages).
+
+Risks:
+
+- A wildcard over `/docs/agent/` would turn the 1,554 paths into redirects ending on a 404 and
+  revive the retired `/docs/agent/zh/*` class.
+
+## Pre-Implementation Gate
+
+Status: ready
+
+Problem / root-cause model:
+
+- Pages moved or were removed without redirects (section relocations, category removals, the old
+  `/docs/agent/` tree), and an earlier `&amp;` wildcard only decoded the first escaped segment.
+
+Evidence reviewed:
+
+- See Analysis. Rule locations: the `&amp;` wildcard in the "HTML-escaped ampersands (2026-10-31)"
+  block of `static.toml`; the SNMP Traps root rule next to `/docs/security`.
+
+Affected contracts and surfaces:
+
+- `static.toml`, the static section of `netlify.toml`, `config/redirect-policy.json`,
+  `scripts/verify-redirect-graph.js`, `src/seo/redirectGraph.test.js`,
+  `src/seo/renderedLinks.test.js`. No page content changes.
+
+Existing patterns to reuse:
+
+- Earlier backlink batches (dated comment blocks in `static.toml`), the Network Flows policy
+  inventory, and the generator's static-wildcard subsumption.
+
+Risk and blast radius:
+
+- Redirect rules only. Wrong targets would send visitors to an unrelated page; the gates and the
+  preview check cover rendering and hops, and every target was reviewed for subject.
+
+Sensitive data handling plan:
+
+- Evidence is URL paths and aggregate request counts; no visitor, customer or credential data is
+  recorded.
+
+Implementation plan:
+
+1. SNMP Traps: bounded wildcard, policy inventory, verifier generalised to both section moves, tests.
+2. Exact rules for backlinks, former pages and `/docs/agent/` paths; favicon rules.
+3. `&amp;` fixes placed before the existing authentication wildcard.
+4. Mirror the static section into `netlify.toml`.
+
+Validation plan:
+
+- `npm run build:netlify` (Node.js 22), `npx vitest run src/seo`, ingest redirect tests, and a
+  deploy-preview check of every new rule.
+
+Artifact impact plan:
+
+- `AGENTS.md`: Project Skills Index lists the new skill.
+- Runtime project skills: `project-redirects` added from this SOW's lessons.
+- Specs, end-user/operator docs and skills: unaffected (no page or operator workflow changes).
+
+Open decisions:
+
+- Resolved; see Implications And Decisions.
+
+## Implications And Decisions
+
+User decisions (2026-12-01):
+
+1. Scope B: backlink URLs plus former Learn pages confirmed in history. The 165 guessed URLs are not
+   redirected in this batch.
+2. SNMP Traps: policy inventory plus bounded wildcard, like Network Flows.
+3. `/docs/agent/<path>`: exact rules only, after the wildcard measurement above.
+4. Learn targets for Docker, Proxmox VE, AWS Kinesis and TimescaleDB (not the www integration pages).
+5. Favicon rules: yes.
+
+Target choices made within those decisions: removed collectors go to `/docs/collecting-metrics`
+(as the policy already does for `energid`); developer internals go to the developer corner; removed
+Prometheus-exporter integrations go to the generic Prometheus endpoint page; `/contribute/license`
+(the former Contributor License Agreement page) goes to the contributing page.
+
+## Plan
+
+As in the Pre-Implementation Gate.
+
+## Execution Log
+
+### 2026-12-01
+
+- Added 381 exact rules (9 backlinks, 68 former pages, 302 `/docs/agent/` paths, 2 favicon), 4
+  `&amp;` rules and the SNMP Traps wildcard; removed the one generated rule it covers.
+- Generalised the section-move check in `scripts/verify-redirect-graph.js`; review fix: uniqueness is
+  checked on normalised full source paths.
+
+## Validation
+
+Acceptance criteria evidence:
+
+- Deploy preview of the pull request: 406 checks (381 new exact rules, 8 `&amp;` paths, 17 SNMP
+  Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
+- Build gates: 4,318 redirects verified, 60 historical routes of relocated sections, rendered links
+  clean, site gate clean against its baseline.
+
+Tests or equivalent validation:
+
+- `npx vitest run src/seo`: all pass. Ingest redirect tests: 43 passed. The full vitest suite has 5
+  failures in component snapshot and CSS tests (`Grid_integrations`, `Nedi`) that import no file
+  this SOW changed.
+
+Real-use evidence:
+
+- The deploy-preview check above serves the same `netlify.toml` that production deploys.
+
+Reviewer findings:
+
+- cubic: asked for `status = 302`; rejected, the moves are permanent and no rule was described as
+  temporary.
+- CodeRabbit: section inventories counted distinct suffix strings, so `/x` and `/x/` would pass as
+  two routes; fixed by counting normalised full source paths.
+
+Same-failure search:
+
+- Other `&amp;` rules: the notifications wildcard has no child with a second escaped segment; no rule
+  target contains `&amp;`.
+- Other relocated sections: Network Flows already pinned; SNMP Traps was the only section moved
+  without child redirects among the requested addresses.
+
+Sensitive data gate:
+
+- The changed files hold URL paths, aggregate counts and policy text only.
+
+Artifact maintenance gate:
+
+- AGENTS.md: Project Skills Index updated.
+- Runtime project skills: `project-redirects` added.
+- Specs: none; redirect rules are configuration, not product behavior described by a spec.
+- End-user/operator docs: unaffected; no published page changes.
+- End-user/operator skills: none exist.
+- SOW lifecycle: completed in `done/` in the pull request that carries the work.
+
+Specs update:
+
+- None, as above.
+
+Project skills update:
+
+- `project-redirects` records the workflow, the wildcard measurement, file mirroring and the preview
+  check.
+
+End-user/operator docs update:
+
+- None, as above.
+
+End-user/operator skills update:
+
+- None exist.
+
+Lessons:
+
+- Measure what a wildcard would catch before adding it.
+- Assistants request real former pages far more than guessed ones; repository history separates them.
+
+Follow-up mapping:
+
+- 165 guessed URLs: rejected for this batch by user decision 1; a later batch needs its own SOW.
+- Reply to the SEO team: communication outside the repository, not repository work.
+
+## Outcome
+
+Dead Learn URLs with backlinks or recurring requests now land on their current page in one hop.
+
+## Lessons Extracted
+
+- Captured in `.agents/skills/project-redirects/SKILL.md`.
+
+## Followup
+
+- None in this repository.
