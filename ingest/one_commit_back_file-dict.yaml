@@ -1130,6 +1130,8 @@
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-expressroute-circuit
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_expressroute_gateway.md
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-expressroute-gateway
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_file_shares.md
+  learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-file-shares
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_firewall.md
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-firewall
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/azure_monitor/integrations/azure_front_door.md
