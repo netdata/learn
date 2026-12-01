@@ -1849,7 +1849,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/node.d.plugin/named"
-  to="/docs/collecting-metrics"
+  to="https://www.netdata.cloud/monitoring-101/bind9-monitoring/"
 
 [[redirects]]
   from="/docs/agent/collectors/node.d.plugin/sma_webbox"

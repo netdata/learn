@@ -251,6 +251,22 @@ test('treats a protocol-relative destination as its host and a named splat as a 
   assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
 });
 
+test('removes dot segments after substituting captures', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/old/a/b']});
+  subject.html_pages.push({source_route: '/guide/a/summary', routes: ['/guide/a/summary'], fragments: []});
+  subject.redirect_rules = [{from: '/old/*', to: '/guide/:splat/../summary'}];
+  assert.deepEqual(checkSameSite(subject), {checked: 1, findings: []});
+});
+
+test('reports a same-host redirect destination on a non-default port', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/ported']});
+  subject.redirect_rules = [{from: '/ported', to: 'https://www.netdata.cloud:8443/'}];
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].kind, 'invalid-target');
+  assert.match(findings[0].error, /non-default port 8443/);
+});
+
 test('keeps encoded reserved characters in a wildcard capture as path data', () => {
   const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
   subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});
@@ -297,6 +313,7 @@ test('parses same-host absolute redirect sources and matches bounded parameters'
   assert.equal(redirectMatches('/files/report/value', sources), true);
   assert.equal(redirectMatches('/files//value', sources), false);
   assert.equal(redirectMatches('/unrelated', sources), false);
+  assert.equal(redirectMatches('/files/report/', ['/files/report']), true);
 });
 
 test('classifies exact Netdata hosts without substring ownership mistakes', () => {

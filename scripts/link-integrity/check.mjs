@@ -255,7 +255,7 @@ function compileRedirectPattern(pattern) {
 }
 
 export function redirectMatches(pathname, patterns) {
-  return patterns.some((pattern) => compileRedirectPattern(pattern).regex.test(pathname));
+  return patterns.some((pattern) => matchCompiledRule({from: pattern, ...compileRedirectPattern(pattern)}, pathname));
 }
 
 function withoutTrailingSlash(pathname) {
@@ -296,15 +296,33 @@ function redirectDestination(template, captures, site) {
   const parts = template.match(/^(?:(?:https?:)?\/\/([^/?#]+))?([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/i);
   if (!parts) throw new LinkIntegrityError(`redirect destination is malformed: ${template}`);
   const [, host, pathTemplate, hashTemplate] = parts;
-  if (host && !sameHostname(new URL(`https://${host}`).hostname, site.hostname)) {
-    return {external: template};
+  if (host) {
+    const authority = new URL(`https://${host}`);
+    if (!sameHostname(authority.hostname, site.hostname)) return {external: template};
+    if (authority.port) return {error: `redirect destination uses non-default port ${authority.port}: ${template}`};
   }
   const pathOnly = pathTemplate || '/';
   if (!pathOnly.startsWith('/')) throw new LinkIntegrityError(`redirect destination is not a path: ${template}`);
-  // Resolve "." and ".." in the rule's own path first; captures come from already-normalized links.
-  const pathname = normalizeUrlPath(new URL(pathOnly, site).pathname).replace(/:([a-z0-9_]+)/gi, (whole, name) =>
+  // Netlify substitutes captures first and then removes dot segments, so "/:splat/.." climbs out of
+  // the captured path. Substitution works on decoded segments and never re-parses them as a URL.
+  const substituted = normalizeUrlPath(pathOnly).replace(/:([a-z0-9_]+)/gi, (whole, name) =>
     Object.hasOwn(captures, name) ? captures[name] : whole);
-  return {pathname, fragment: hashTemplate === undefined ? null : decodeFragment(`#${hashTemplate}`)};
+  return {pathname: removeDotSegments(substituted), fragment: hashTemplate === undefined ? null : decodeFragment(`#${hashTemplate}`)};
+}
+
+function removeDotSegments(pathname) {
+  const segments = pathname.split('/').slice(1);
+  const output = [];
+  segments.forEach((segment, index) => {
+    const last = index === segments.length - 1;
+    if (segment === '.' || segment === '..') {
+      if (segment === '..') output.pop();
+      if (last) output.push('');
+      return;
+    }
+    output.push(segment);
+  });
+  return `/${output.join('/')}`;
 }
 
 const MAX_SAME_SITE_REDIRECTS = 10;
@@ -327,6 +345,7 @@ export function resolveSameSitePath(pathname, fragment, {site, htmlRoutes, files
       destination = redirectDestination(rule.to, captures, site);
       break;
     }
+    if (destination?.error) return {error: destination.error, pathname: current, hops};
     if (destination === null) return {missing: true, pathname: current, hops};
     if (destination.external) return {external: destination.external, hops: hops + 1};
     if (seen.has(current) || hops >= MAX_SAME_SITE_REDIRECTS) {

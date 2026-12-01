@@ -14,20 +14,23 @@ current page.
 
 ## Guarantees
 
-- Every same-site rule ends on a rendered page in one hop: no chains, no cycles, no target that is
-  itself a redirect source or that does not render. Rules to other hosts are only checked to be
-  valid URLs.
-- No rule's source is a rendered page, except `/`, which the policy allows
-  (`allowed_rendered_redirect_sources`).
+- Every exact same-site rule, and every pinned historical route of a relocated section, ends on a
+  rendered page or a published file (such as the favicon image) in one hop: no chains, no cycles, no
+  target that is itself a redirect source or that does not render. Other children of a wildcard are
+  not guaranteed: they may land on a 404 or take a second hop (Known gaps). Rules to other hosts are
+  only checked to be valid URLs.
+- No rule's source is a rendered page; `/` is not rendered and redirects to Ask Nedi.
 - All rules are permanent (301). None is a rewrite (200) or forced.
 - A relocated section keeps every address it had before the move: Network Flows (42 routes) and
   SNMP Traps (18 routes) are pinned in the policy and each must reach its new page in one hop.
 - Wildcards exist only for relocated sections and for decoding a literal `&amp;` segment across a
   section. A section wildcard also aliases pages added later under the new prefix, and sends unknown
   children to the new prefix, where they answer 404 as before.
-- Legacy prefixes such as `/docs/agent/` have exact rules only, for addresses whose page exists
-  under `/docs/`; other addresses under them answer 404.
-- Rendered pages do not link to a redirect source, except the policy-owned `/` entrypoint.
+- Under the legacy `/docs/agent/` prefix, new rules are exact, for addresses whose page exists under
+  `/docs/`; unmatched addresses answer 404. The older `/docs/agent/netdata-cloud/*` wildcard is the
+  one exception and sends every child to Spaces and Rooms.
+- Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
+  target (`allowed_rendered_redirect_sources`).
 - A same-site link in the rendered site must reach a rendered page and fragment after following
   redirects.
 
@@ -45,4 +48,4 @@ current page.
 ## Known gaps
 
 - A `:splat` wildcard child that lands on another rule's source (a two-hop chain) is not detected
-  automatically: SOW-0004.
+  automatically: SOW-0004. The escaped notifications wildcard already has such children on master.

@@ -6,8 +6,9 @@ description: "Mandatory workflow when adding, changing or removing Netlify redir
 
 ## Purpose
 
-Keeps redirect batches correct: every same-site rule lands on a rendered page in one hop (rules to
-other hosts are only checked as valid URLs), wildcards stay
+Keeps redirect batches correct: every exact same-site rule and every pinned historical route lands
+on a rendered page or published file in one hop (rules to other hosts are only checked as valid
+URLs; other wildcard children are not guaranteed, see SOW-0004), wildcards stay
 bounded to relocated sections whose whole historical inventory is pinned and verified, and the two
 redirect files stay in sync. Beyond the pinned inventory, a section wildcard also aliases every
 page added later under the new prefix, and forwards unknown children to the new prefix, where they

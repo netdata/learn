@@ -225,13 +225,31 @@ Reviewer findings:
   again; the `/docs/agent/` counts above are reconciled; the follow-ups below are tracked.
 - Third round, rejected: the old HyperV page stays on the Hyper-V collector page (the visitor's
   subject, and the destination master already uses for `/docs/data-collection/windows-systems/hyperv`);
-  the old ISC BIND page stays on Collecting Metrics (Learn has no BIND collector page; the go.d
-  plugin page only lists the module with a source link); the Netdata Web Client guide stays on
+  the old ISC BIND page stayed on Collecting Metrics (Learn has no BIND collector page; the go.d
+  plugin page only lists the module with a source link; reversed in the fifth round, below); the Netdata Web Client guide stays on
   Supported AI Clients, whose stale listing is an upstream docs defect.
 - Fourth round (P2): the decoded `agent-alert-notifications` alias now goes to the Agent
   Notifications Reference, like the older `alerts-and-notifications` spelling, and an exact rule for
   its `&amp;` spelling sits ahead of the escaped notifications wildcard, which would otherwise have
   sent it through two hops.
+- Fifth round (after rebasing on master):
+  - Accepted: the old `node.d.plugin/named` page now goes to Netdata's BIND 9 monitoring guide on
+    www.netdata.cloud, the target master's hand-maintained BIND 9 alias already uses
+    (`static.toml`, `/docs/data-collection/dns-and-dhcp-servers/bind9`). It covers the same server
+    in one hop; Collecting Metrics did not.
+  - Accepted: the same-site checker reports a same-host destination on a non-default port, and
+    `redirectMatches` uses the resolver's matcher.
+  - Accepted: the redirect spec and skill state which routes the one-hop guarantee covers, the
+    older `/docs/agent/netdata-cloud/*` wildcard, and that `/` is an allowed link target, not a
+    rendered route.
+  - Rejected: "missing `/docs/agent/.../agent-alert-notifications` aliases". The fourth-round fix
+    concerned `/docs/alerts-&-notifications/notifications/agent-alert-notifications` and its `&amp;`
+    spelling (both present); the review prompt misnamed the prefix.
+  - Tracked: a renamed page among the pinned SNMP Traps routes would make ingest raise, and the
+    verifier rejects the exact exception that would resolve it; recorded in SOW-0004.
+  - Shared audit coverage (`.mdx` files, TODO backups, quoted keys, an address with its context on
+    the previous line): reported to the user for the shared bootstrap skill, like the earlier audit
+    findings.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative
