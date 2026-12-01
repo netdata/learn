@@ -275,14 +275,17 @@ Follow-up mapping:
 
 - 165 guessed URLs: rejected for this batch by user decision 1; a later batch needs its own SOW.
 - Reply to the SEO team: communication outside the repository, not repository work.
-- Wildcard destinations unchecked by the required same-site job and the graph verifier: tracked in
-  `.agents/sow/pending/SOW-0003-20261201-wildcard-destination-checks.md`.
+- Wildcard destinations unchecked by the required same-site job: fixed in this pull request by
+  SOW-0003 (user decision, 2026-12-01). Wildcard aliases that become chains after a later rename:
+  tracked in `.agents/sow/pending/SOW-0004-20261201-wildcard-alias-chains.md`.
 - Audit script weaknesses (unreadable files counted as clean, missing runtime `SKILL.md` not failing
   the verdict, the template's Regression Log heading counted as a regression, nested `AGENTS.md`
   not content-scanned): rejected for this repository, because `.agents/sow/audit.sh` is the shared
-  bootstrap skill's audit; the fix belongs in that skill, and the user was told.
+  bootstrap skill's audit; by user decision (2026-12-01) the fix is tracked as a pending SOW in the
+  repository that maintains that skill.
 - Supported AI Clients still lists the retired Netdata Web Client: rejected here, because the page
-  is generated from netdata/netdata docs and must be fixed there; reported to the user.
+  is generated from netdata/netdata docs; by user decision (2026-12-01) it is fixed by a pull request
+  to netdata/netdata.
 
 ## Outcome
 

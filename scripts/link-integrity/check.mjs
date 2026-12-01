@@ -205,9 +205,10 @@ export function decodeFragment(hash) {
   }
 }
 
-export function parseRedirectSources(text, siteOrigin) {
+// Same-site redirect rules in file order, because Netlify applies the first match.
+export function parseRedirectRules(text, siteOrigin) {
   const site = new URL(siteOrigin);
-  const sources = [];
+  const rules = [];
   for (const block of text.matchAll(/(?:^|\n)\s*\[\[redirects\]\]([\s\S]*?)(?=(?:\n\s*\[\[)|$)/g)) {
     const match = block[1].match(/(?:^|\n)\s*from\s*=\s*"([^"]+)"/);
     if (!match) continue;
@@ -218,9 +219,14 @@ export function parseRedirectSources(text, siteOrigin) {
       source = absolute.pathname;
     }
     if (!source.startsWith('/') || /[?#]/.test(source)) continue;
-    sources.push(normalizeUrlPath(source));
+    const target = block[1].match(/(?:^|\n)\s*to\s*=\s*"([^"]+)"/);
+    rules.push({from: normalizeUrlPath(source), to: target ? target[1] : null});
   }
-  return [...new Set(sources)].sort();
+  return rules;
+}
+
+export function parseRedirectSources(text, siteOrigin) {
+  return [...new Set(parseRedirectRules(text, siteOrigin).map((rule) => rule.from))].sort();
 }
 
 function redirectPatternRegex(pattern) {
@@ -247,6 +253,70 @@ function redirectPatternRegex(pattern) {
 
 export function redirectMatches(pathname, patterns) {
   return patterns.some((pattern) => redirectPatternRegex(pattern).test(pathname));
+}
+
+function redirectCapture(pattern, pathname) {
+  const names = [];
+  let expression = '^';
+  for (let index = 0; index < pattern.length; index += 1) {
+    const character = pattern[index];
+    if (character === '*') {
+      names.push('splat');
+      expression += '(.*)';
+      continue;
+    }
+    if (character === ':') {
+      let end = index + 1;
+      while (end < pattern.length && /[a-z0-9_]/i.test(pattern[end])) end += 1;
+      if (end > index + 1) {
+        names.push(pattern.slice(index + 1, end));
+        expression += '([^/]+)';
+        index = end - 1;
+        continue;
+      }
+    }
+    expression += character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  const match = new RegExp(`${expression}$`).exec(pathname);
+  if (!match) return null;
+  return Object.fromEntries(names.map((name, position) => [name, match[position + 1]]));
+}
+
+function expandRedirectTarget(target, captures) {
+  return target.replace(/:([a-z0-9_]+)/gi, (whole, name) =>
+    Object.hasOwn(captures, name) ? captures[name] : whole);
+}
+
+const MAX_SAME_SITE_REDIRECTS = 10;
+
+// Follows same-site redirects to the page a visitor would land on. A redirect source is not proof
+// that a link works: its destination must render too.
+export function resolveSameSitePath(pathname, fragment, {site, htmlRoutes, files, rules}) {
+  const seen = new Set();
+  let current = pathname;
+  let currentFragment = fragment;
+  for (let hops = 0; ; hops += 1) {
+    const html = htmlRoutes.get(current);
+    if (html || files.has(current)) return {pathname: current, fragment: currentFragment, html, hops};
+    let next = null;
+    for (const rule of rules) {
+      const captures = redirectCapture(rule.from, current);
+      if (captures) {
+        next = rule.to === null ? null : expandRedirectTarget(rule.to, captures);
+        if (next === null) return {error: `redirect from ${rule.from} has no destination`, pathname: current, hops};
+        break;
+      }
+    }
+    if (next === null) return {missing: true, pathname: current, hops};
+    if (seen.has(current) || hops >= MAX_SAME_SITE_REDIRECTS) {
+      return {error: `redirect cycle or more than ${MAX_SAME_SITE_REDIRECTS} hops`, pathname: current, hops};
+    }
+    seen.add(current);
+    const destination = new URL(next, site);
+    if (!sameHostname(destination.hostname, site.hostname)) return {external: destination.href, hops: hops + 1};
+    current = normalizeUrlPath(destination.pathname);
+    if (destination.hash) currentFragment = decodeFragment(destination.hash);
+  }
 }
 
 export async function inventoryRenderedSite({buildDirectory, policy, redirectsFilename}) {
@@ -365,9 +435,10 @@ export async function inventoryRenderedSite({buildDirectory, policy, redirectsFi
   }
 
   const fileRoutes = files.map((filename) => slashPath(path.relative(buildRoot, filename))).sort();
-  const redirects = redirectsFilename
-    ? parseRedirectSources(await fsp.readFile(redirectsFilename, 'utf8'), site.origin)
+  const redirectRules = redirectsFilename
+    ? parseRedirectRules(await fsp.readFile(redirectsFilename, 'utf8'), site.origin)
     : [];
+  const redirects = [...new Set(redirectRules.map((rule) => rule.from))].sort();
   return {
     schema: INVENTORY_SCHEMA,
     site_origin: site.origin,
@@ -376,6 +447,7 @@ export async function inventoryRenderedSite({buildDirectory, policy, redirectsFi
     file_routes: fileRoutes,
     html_pages: htmlPages.sort((left, right) => left.source_route.localeCompare(right.source_route, 'en')),
     redirect_sources: redirects,
+    redirect_rules: redirectRules,
     links: [...links.values()].map((item) => ({...item, sources: item.sources.sort()}))
       .sort((left, right) => left.url.localeCompare(right.url, 'en')),
     invalid_links: invalidLinks.sort((left, right) =>
@@ -390,7 +462,7 @@ export function validateInventory(inventory) {
   }
   if (!Array.isArray(inventory.file_routes) || !Array.isArray(inventory.html_pages) ||
       !Array.isArray(inventory.links) || !Array.isArray(inventory.invalid_links) ||
-      !Array.isArray(inventory.redirect_sources)) {
+      !Array.isArray(inventory.redirect_sources) || !Array.isArray(inventory.redirect_rules)) {
     throw new LinkIntegrityError('inventory arrays are missing or malformed');
   }
   const origin = new URL(inventory.site_origin);
@@ -449,14 +521,29 @@ export function checkSameSite(inventoryInput) {
       findings.push({kind: 'invalid-target', target: link.url, sources: link.sources, error: error.message});
       continue;
     }
-    const html = htmlRoutes.get(pathname);
-    const exists = Boolean(html) || files.has(pathname) || redirectMatches(pathname, inventory.redirect_sources);
-    if (!exists) {
-      findings.push({kind: 'missing-path', target: link.url, pathname, sources: link.sources});
+    let resolved;
+    try {
+      resolved = resolveSameSitePath(pathname, fragment, {site, htmlRoutes, files, rules: inventory.redirect_rules});
+    } catch (error) {
+      findings.push({kind: 'invalid-target', target: link.url, sources: link.sources, error: error.message});
       continue;
     }
-    if (fragment && !fragment.startsWith(':~:text=') && html && !html.fragments.has(fragment)) {
-      findings.push({kind: 'missing-fragment', target: link.url, pathname, fragment, sources: link.sources});
+    const redirected = resolved.hops > 0 ? {resolved_path: resolved.pathname} : {};
+    if (resolved.error) {
+      findings.push({kind: 'invalid-target', target: link.url, pathname, ...redirected, error: resolved.error,
+        sources: link.sources});
+      continue;
+    }
+    if (resolved.external) continue;
+    if (resolved.missing) {
+      findings.push({kind: 'missing-path', target: link.url, pathname, ...redirected, sources: link.sources});
+      continue;
+    }
+    const finalFragment = resolved.fragment;
+    if (finalFragment && !finalFragment.startsWith(':~:text=') && resolved.html &&
+        !resolved.html.fragments.has(finalFragment)) {
+      findings.push({kind: 'missing-fragment', target: link.url, pathname, ...redirected, fragment: finalFragment,
+        sources: link.sources});
     }
   }
   return {checked, findings};

@@ -81,6 +81,10 @@ Do not use this skill for:
 Before claiming done:
 
 - `npm run build:netlify` with Node.js 22: the redirect graph, rendered-link and site gates pass.
+- The required same-site job follows redirects to their final page (SOW-0003): run
+  `node scripts/link-integrity/check.mjs inventory --build-dir build --redirects netlify.toml
+  --policy config/link-integrity.json --output <file>` and then `... same-site --inventory <file>`
+  on the build; `node --test tests/link_integrity.test.mjs` covers the checker.
 - `npx vitest run src/seo` and the ingest redirect tests (`pytest` in `ingest/`) pass; update the
   pinned wildcard list in `src/seo/renderedLinks.test.js` when adding a wildcard.
 - On the pull request's deploy preview, every new source answers 301 to its target and ends on 200
