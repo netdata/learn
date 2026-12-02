@@ -122,12 +122,24 @@ class LearnLinkTests(unittest.TestCase):
         # A relocated section's wildcard covers every child, including mistyped ones.
         broken = self.broken(
             "[ok](https://learn.netdata.cloud/docs/relocated/target) "
+            "[anchor](https://learn.netdata.cloud/docs/relocated/target#virtual-nodes) "
+            "[gone](https://learn.netdata.cloud/docs/relocated/target#renamed-heading) "
             "[typo](https://learn.netdata.cloud/docs/relocated/targte)"
         )
         self.assertEqual(
             [(item.url, item.reason) for item in broken],
-            [("https://learn.netdata.cloud/docs/relocated/targte", "missing page")],
+            [
+                ("https://learn.netdata.cloud/docs/relocated/target#renamed-heading", "missing anchor #renamed-heading"),
+                ("https://learn.netdata.cloud/docs/relocated/targte", "missing page"),
+            ],
         )
+
+    def test_text_directive_after_an_anchor_checks_only_the_anchor(self):
+        broken = self.broken(
+            "[ok](https://learn.netdata.cloud/docs/target#virtual-nodes:~:text=Virtual) "
+            "[bad](https://learn.netdata.cloud/docs/target#nope:~:text=Virtual)"
+        )
+        self.assertEqual([item.reason for item in broken], ["missing anchor #nope"])
 
     def test_ignores_links_inside_code(self):
         body = (

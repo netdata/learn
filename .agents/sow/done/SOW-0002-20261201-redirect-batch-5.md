@@ -319,6 +319,21 @@ Reviewer findings:
     their old fragments open at the page top (spec, Known gaps); the root-dotted host limit of the
     rendered-link gate is in the spec too. Corrected the Zabbix record above.
   - Shared audit coverage again: awaiting the user's routing decision.
+- Ninth round:
+  - Accepted, verifier: decoding sources only for duplicate detection left matching and shadow
+    checks on the raw spelling (`/docs/snmp-traps/%71uick-start` below the SNMP wildcard would
+    have passed). A source may now escape only characters that cannot appear raw (every current
+    escaped source uses `%20` only), so each path has one spelling and the raw checks are exact;
+    this replaces the narrower `%3A`/`%2A` check.
+  - Accepted, ingest: a link reaching a page through a wildcard now has its anchor checked on the
+    landing page (`/docs/snmp-traps/trap-profiles#profile-reload-behavior` is reported). On the
+    current docs the report is still empty.
+  - Accepted, both link checks: a `:~:` text directive after an element id is ignored, and the id
+    is checked.
+  - Accepted, records: the spec and skill state the wildcard policy for new rules and name the
+    legacy `/docs/agent/netdata-cloud/*` exception.
+  - Shared audit coverage: still awaiting the user's routing decision; this SOW cannot record a
+    follow-up for it until then.
 - PR bots after the seventh round: a target starting with `/\` (which browsers read as
   protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
   source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to

@@ -282,13 +282,15 @@ describe('Netlify redirect graph gate', () => {
 
   it('rejects two spellings of one redirect source', async () => {
     const filename = await mutatedNetlify((text) =>
-      appendRule(appendRule(text, '/test/docker', '/docs/getting-started'), '/test/%64ocker', '/docs/getting-started'));
-    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Duplicate redirect identity \/test\/docker/);
+      appendRule(appendRule(text, '/test/caf\u00e9', '/docs/getting-started'), '/test/caf%C3%A9', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Duplicate redirect identity \/test\/caf\u00e9/);
   });
 
   it('rejects an encoded pattern character in a redirect source', async () => {
     const filename = await mutatedNetlify((text) => appendRule(text, '/test/%3Alegacy', '/docs/getting-started'));
-    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Encoded pattern character/);
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/escapes a character that may appear raw/);
+    const spelled = await mutatedNetlify((text) => appendRule(text, '/docs/snmp-traps/%71uick-start', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(spelled))).toThrow(/escapes a character that may appear raw/);
   });
 
   it('fails closed on unmodelled Netlify redirect fields', () => {

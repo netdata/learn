@@ -406,18 +406,22 @@ def find_broken_learn_links(
             or route in redirects
         )
 
-    def wildcard_lands(target):
-        # Netlify applies the first matching wildcard; a :splat destination must exist too, or
-        # a mistyped child of a relocated section would pass as a redirect.
+    def wildcard_destination(target):
+        """Return (matched, landing route or None) for the first wildcard matching the target.
+
+        Netlify applies the first match; a :splat destination must exist too, or a mistyped child
+        of a relocated section would pass as a redirect.
+        """
         for pattern, template in redirect_patterns:
             match = pattern.match(target)
             if not match:
                 continue
             if not template or not template.startswith("/") or ":splat" not in template:
-                return True
+                return True, None
             splat = match.groupdict().get("splat") or ""
-            return known(normalize_route(template.split("#", 1)[0].replace(":splat", splat)))
-        return False
+            route = normalize_route(template.split("#", 1)[0].replace(":splat", splat))
+            return known(route), route
+        return False, None
 
     broken = set()
     for route, (path, front_matter) in pages.items():
@@ -427,9 +431,14 @@ def find_broken_learn_links(
         for url in learn_links(body):
             parts = urlsplit(url)
             target = normalize_route(parts.path)
-            fragment = unquote(parts.fragment)
+            # A text directive after ':~:' is not part of the element id it may follow.
+            fragment = unquote(parts.fragment.split(":~:", 1)[0])
+            if target not in pages and target not in preserved and target not in redirects:
+                matched, landing = wildcard_destination(target)
+                if matched and (landing in pages or landing in preserved):
+                    target = landing
             if target in pages or target in preserved:
-                if not fragment or fragment.startswith(":~:"):
+                if not fragment:
                     continue
                 anchors = anchors_for(target) if target in pages else preserved[target]
                 if fragment not in anchors:
@@ -441,7 +450,7 @@ def find_broken_learn_links(
                 target in _SITE_ROUTES
                 or target in static_routes
                 or target in redirects
-                or wildcard_lands(target)
+                or wildcard_destination(target)[0]
             ):
                 continue
             broken.add(BrokenLearnLink(repository, source, url, "missing page"))

@@ -17,7 +17,8 @@ current page.
 - Every exact same-site rule, and every pinned historical route of a relocated section, ends on a
   rendered page or a published file (such as the favicon image) in one hop (same-site targets are
   written as paths; an absolute Learn URL, any protocol-relative target (including one that starts
-  with `/\`), a backslash in a target, and a source that encodes `:` or `*` are rejected): no chains, no cycles, no
+  with `/\`) and a backslash in a target are rejected; a source has one spelling, so escaping a
+  character that may appear raw, such as `%71` for `q` or `%3A` for `:`, is rejected): no chains, no cycles, no
   target that is itself a redirect source or that does not render. Other children of a wildcard are
   not guaranteed: they may land on a 404 or take a second hop (Known gaps). Rules to other hosts are
   only checked to be valid URLs.
@@ -25,8 +26,8 @@ current page.
 - All rules are permanent (301). None is a rewrite (200) or forced.
 - A relocated section keeps every address it had before the move: Network Flows (42 routes) and
   SNMP Traps (18 routes) are pinned in the policy and each must reach its new page in one hop.
-- Wildcards exist only for relocated sections and for decoding a literal `&amp;` segment across a
-  section. A section wildcard also aliases pages added later under the new prefix, and sends unknown
+- New wildcards are added only for relocated sections and for decoding a literal `&amp;` segment
+  across a section (the legacy `/docs/agent/netdata-cloud/*` wildcard below predates this policy). A section wildcard also aliases pages added later under the new prefix, and sends unknown
   children to the new prefix, where they answer 404 as before.
 - Under the legacy `/docs/agent/` prefix, new rules are exact, for addresses whose page exists under
   `/docs/`; unmatched addresses answer 404. The older `/docs/agent/netdata-cloud/*` wildcard is the
@@ -34,7 +35,8 @@ current page.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
 - A same-site link in the rendered site must reach a rendered page and fragment (or `#top`, which
-  browsers treat as the top of any page) after following redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
+  browsers treat as the top of any page; a `:~:` text directive after the id is ignored) after
+  following redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
   counts toward the limit).
 
 ## Enforcement

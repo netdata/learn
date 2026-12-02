@@ -66,9 +66,13 @@ function validateSource(rule) {
   if (!rule.from.startsWith('/')) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   if (/[?#\s]/.test(rule.from)) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   validatePercentEncoding(rule.from, rule.line, 'source');
-  // Checkers decode sources before matching, so an encoded ':' or '*' would turn into pattern syntax.
-  if (/%(?:3a|2a)/i.test(rule.from)) {
-    throw new Error(`Encoded pattern character in redirect source at line ${rule.line}: ${rule.from}`);
+  // One spelling per path: the same-site checker decodes sources, so escaping a character that may
+  // appear raw (including ':' and '*', which would become pattern syntax) creates a second spelling
+  // this verifier would match and shadow-check separately.
+  for (const escape of rule.from.match(/%[0-9a-f]{2}/gi) || []) {
+    if (/[A-Za-z0-9\-._~!$&'()*+,;=:@]/.test(String.fromCharCode(parseInt(escape.slice(1), 16)))) {
+      throw new Error(`Redirect source escapes a character that may appear raw at line ${rule.line}: ${rule.from}`);
+    }
   }
   const stars = [...rule.from.matchAll(/\*/g)];
   if (stars.length > 1 || (stars.length === 1 && !rule.from.endsWith('/*')) || rule.from.includes(':')) {

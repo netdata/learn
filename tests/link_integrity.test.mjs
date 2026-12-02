@@ -181,6 +181,7 @@ test('follows same-site redirects to the rendered destination and its fragment',
       'https://www.netdata.cloud/exact#home',
       'https://www.netdata.cloud/exact#absent',
       'https://www.netdata.cloud/exact#Top',
+      'https://www.netdata.cloud/exact#home:~:text=Home',
       'https://www.netdata.cloud/two-hops',
       'https://www.netdata.cloud/loop-a',
       'https://www.netdata.cloud/away/x',
@@ -197,7 +198,7 @@ test('follows same-site redirects to the rendered destination and its fragment',
   ];
   subject.redirect_sources = [...new Set(subject.redirect_rules.map((rule) => rule.from))].sort();
   const result = checkSameSite(subject);
-  assert.equal(result.checked, 8);
+  assert.equal(result.checked, 9);
   assert.deepEqual(result.findings.map((item) => [item.kind, item.pathname, item.resolved_path ?? null]), [
     ['missing-path', '/moved/missing', '/new/missing'],
     ['missing-fragment', '/exact', '/'],

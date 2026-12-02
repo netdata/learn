@@ -567,7 +567,9 @@ export function checkSameSite(inventoryInput) {
     let fragment;
     try {
       pathname = normalizeUrlPath(target.pathname);
-      fragment = decodeFragment(target.hash);
+      // A text directive after ':~:' is not part of the element id it may follow.
+      const directive = target.hash.indexOf(':~:');
+      fragment = decodeFragment(directive === -1 ? target.hash : target.hash.slice(0, directive));
     } catch (error) {
       findings.push({kind: 'invalid-target', target: link.url, sources: link.sources, error: error.message});
       continue;
