@@ -293,7 +293,7 @@ module.exports = {
         innerHTML: `
           window.addEventListener('load', function() {
             if (typeof Reo !== 'undefined') {
-              Reo.init({ clientID: '8a197d1119ef2d4' });
+              Reo.init({ clientID: '8a197d1119ef2d4', enableThirdPartyTracking: true });
             }
           });
         `,
