@@ -17,8 +17,9 @@ current page.
 - Every exact same-site rule, and every pinned historical route of a relocated section, ends on a
   rendered page or a published file (such as the favicon image) in one hop (same-site targets are
   written as paths; an absolute Learn URL, any protocol-relative target (including one that starts
-  with `/\`) and a backslash in a target are rejected; a source has one spelling, so escaping a
-  character that may appear raw, such as `%71` for `q` or `%3A` for `:`, is rejected): no chains, no cycles, no
+  with `/\`) and a backslash in a target are rejected; a source has one spelling: escaping a
+  character that may appear raw, such as `%71` for `q` or `%3A` for `:`, lowercase hex in an escape,
+  and a raw non-ASCII character are rejected): no chains, no cycles, no
   target that is itself a redirect source or that does not render. Other children of a wildcard are
   not guaranteed: they may land on a 404 or take a second hop (Known gaps). Rules to other hosts are
   only checked to be valid URLs.
@@ -36,8 +37,8 @@ current page.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
 - A same-site link in the rendered site must reach a rendered page and fragment (or `#top`, which
-  browsers treat as the top of a page that has no element with that id; a `:~:` text directive
-  after the id is ignored) after
+  browsers treat as the top of a page that has no element with that id; the link checker
+  ignores a `:~:` text directive after the id when it checks the fragment) after
   following redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
   counts toward the limit).
 

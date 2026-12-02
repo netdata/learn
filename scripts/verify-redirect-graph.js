@@ -66,6 +66,10 @@ function validateSource(rule) {
   if (!rule.from.startsWith('/')) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   if (/[?#\s]/.test(rule.from)) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   validatePercentEncoding(rule.from, rule.line, 'source');
+  // Non-ASCII must be percent-encoded, so a raw and an escaped spelling cannot both exist.
+  if (/[^\x21-\x7e]/.test(rule.from)) {
+    throw new Error(`Redirect source must percent-encode non-ASCII characters at line ${rule.line}: ${rule.from}`);
+  }
   // One spelling per path: the same-site checker decodes sources, so escaping a character that may
   // appear raw (including ':' and '*', which would become pattern syntax) creates a second spelling
   // this verifier would match and shadow-check separately.

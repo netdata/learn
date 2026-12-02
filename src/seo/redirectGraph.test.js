@@ -280,10 +280,11 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph(options(backslash))).toThrow(/Protocol-relative redirect target/);
   });
 
-  it('rejects two spellings of one redirect source', async () => {
-    const filename = await mutatedNetlify((text) =>
-      appendRule(appendRule(text, '/test/caf\u00e9', '/docs/getting-started'), '/test/caf%C3%A9', '/docs/getting-started'));
-    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Duplicate redirect identity \/test\/caf\u00e9/);
+  it('rejects a raw non-ASCII source, so it has one spelling', async () => {
+    const filename = await mutatedNetlify((text) => appendRule(text, '/test/caf\u00e9', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/must percent-encode non-ASCII/);
+    const escaped = await mutatedNetlify((text) => appendRule(text, '/test/caf%C3%A9', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(escaped))).not.toThrow();
   });
 
   it('requires uppercase hex in a source escape', async () => {

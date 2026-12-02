@@ -182,6 +182,13 @@ Acceptance criteria evidence:
 
 Tests or equivalent validation:
 
+- Final state (the commit that records this line, after the tenth review and its PR-bot round;
+  redirect rules unchanged since the deploy-preview check above): `npm run build:netlify` passes
+  (4,319 redirects, 60 historical routes); same-site job on the full build: 50,251 links, 0
+  failures; `node --test tests/link_integrity.test.mjs`: 34 pass; `npx vitest run src/seo`: all
+  pass; ingest tests (`test_learn_links.py`, `test_legacy_redirect_gate.py`,
+  `test_redirect_cleanup.py`): 59 pass; `.agents/sow/audit.sh`: clean. Earlier rounds re-ran the
+  same set after each change.
 - `npx vitest run src/seo`: all pass. Ingest redirect tests: 43 passed. The full vitest suite has 5
   failures in component snapshot and CSS tests (`Grid_integrations`, `Nedi`) that import no file
   this SOW changed.
@@ -355,6 +362,9 @@ Reviewer findings:
     kinds of `/docs/agent/` rule; the CI summary shows where a broken redirected link lands.
   - 4A: one final review round; if it reports only checker edge cases, they are recorded and the
     review cycle stops.
+- PR bots after the tenth round: a raw non-ASCII source is rejected (it must be percent-encoded),
+  so a non-ASCII path has one spelling too; a test locks in that a missing id before a `:~:` text
+  directive is reported; the spec names the link checker as the actor.
 - PR bots after the seventh round: a target starting with `/\` (which browsers read as
   protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
   source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to
