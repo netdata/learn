@@ -356,9 +356,8 @@ def _redirect_matchers(netlify_path):
         if source.endswith("/*") or "/:" in source:
             expression = re.escape(normalize_route(source.removesuffix("/*")))
             expression = re.sub(r"/\\?:[^/]+", "/[^/]+", expression)
-            suffix = "(?:/(?P<splat>.*))?" if source.endswith("/*") else ""
-            target = rule.get("to")
-            patterns.append((re.compile(f"^{expression}{suffix}$"), target if isinstance(target, str) else None))
+            suffix = "(?:/.*)?" if source.endswith("/*") else ""
+            patterns.append(re.compile(f"^{expression}{suffix}$"))
         else:
             exact.add(normalize_route(source))
     return exact, patterns
@@ -397,35 +396,6 @@ def find_broken_learn_links(
             anchors_cache[route] = page_anchors(body)
         return anchors_cache[route]
 
-    def known(route):
-        return (
-            route in pages
-            or route in preserved
-            or route in _SITE_ROUTES
-            or route in static_routes
-            or route in redirects
-        )
-
-    def wildcard_destination(target):
-        """Return (matched, landing route or None) for the first wildcard matching the target.
-
-        Netlify applies the first match; a :splat destination must exist too, or a mistyped child
-        of a relocated section would pass as a redirect.
-        """
-        for pattern, template in redirect_patterns:
-            match = pattern.match(target)
-            if not match:
-                continue
-            if not template or not template.startswith("/"):
-                return True, None
-            # The link path is already decoded: decode only the template's own text, so an
-            # escape inside the captured remainder is not decoded twice.
-            splat = match.groupdict().get("splat") or ""
-            pieces = [unquote(piece) for piece in template.split("#", 1)[0].split(":splat")]
-            route = splat.join(pieces).rstrip("/") or "/"
-            return known(route), route
-        return False, None
-
     broken = set()
     for route, (path, front_matter) in pages.items():
         source = front_matter.get("custom_edit_url") or path.as_posix()
@@ -434,14 +404,9 @@ def find_broken_learn_links(
         for url in learn_links(body):
             parts = urlsplit(url)
             target = normalize_route(parts.path)
-            # A text directive after ':~:' is not part of the element id it may follow.
-            fragment = unquote(parts.fragment.split(":~:", 1)[0])
-            if target not in pages and target not in preserved and target not in redirects:
-                matched, landing = wildcard_destination(target)
-                if matched and (landing in pages or landing in preserved):
-                    target = landing
+            fragment = unquote(parts.fragment)
             if target in pages or target in preserved:
-                if not fragment:
+                if not fragment or fragment.startswith(":~:"):
                     continue
                 anchors = anchors_for(target) if target in pages else preserved[target]
                 if fragment not in anchors:
@@ -453,7 +418,7 @@ def find_broken_learn_links(
                 target in _SITE_ROUTES
                 or target in static_routes
                 or target in redirects
-                or wildcard_destination(target)[0]
+                or any(pattern.match(target) for pattern in redirect_patterns)
             ):
                 continue
             broken.add(BrokenLearnLink(repository, source, url, "missing page"))

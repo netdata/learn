@@ -70,6 +70,10 @@ function validateSource(rule) {
   // appear raw (including ':' and '*', which would become pattern syntax) creates a second spelling
   // this verifier would match and shadow-check separately.
   for (const escape of rule.from.match(/%[0-9a-f]{2}/gi) || []) {
+    // Hex case is equivalent in an escape; uppercase only keeps one spelling for prefix checks too.
+    if (escape !== escape.toUpperCase()) {
+      throw new Error(`Redirect source escape must use uppercase hex at line ${rule.line}: ${rule.from}`);
+    }
     if (/[A-Za-z0-9\-._~!$&'()*+,;=:@]/.test(String.fromCharCode(parseInt(escape.slice(1), 16)))) {
       throw new Error(`Redirect source escapes a character that may appear raw at line ${rule.line}: ${rule.from}`);
     }

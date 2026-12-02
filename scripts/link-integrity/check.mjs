@@ -196,6 +196,13 @@ export function normalizeUrlPath(pathname) {
   return decoded || '/';
 }
 
+// The element id ends at a literal ':~:' (the fragment directive delimiter, matched before decoding),
+// so a text directive after it is not part of the id and an encoded '%3A~%3A' is.
+export function elementFragment(hash) {
+  const directive = hash ? hash.indexOf(':~:') : -1;
+  return decodeFragment(directive === -1 ? hash : hash.slice(0, directive));
+}
+
 export function decodeFragment(hash) {
   if (!hash || hash === '#') return '';
   try {
@@ -313,7 +320,7 @@ function redirectDestination(template, captures, site) {
   // the captured path. Substitution works on decoded segments and never re-parses them as a URL.
   const substituted = normalizeUrlPath(pathOnly).replace(/:([a-z0-9_]+)/gi, (whole, name) =>
     Object.hasOwn(captures, name) ? captures[name] : whole);
-  return {pathname: removeDotSegments(substituted), fragment: hashTemplate === undefined ? null : decodeFragment(`#${hashTemplate}`)};
+  return {pathname: removeDotSegments(substituted), fragment: hashTemplate === undefined ? null : elementFragment(`#${hashTemplate}`)};
 }
 
 function removeDotSegments(pathname) {
@@ -567,9 +574,7 @@ export function checkSameSite(inventoryInput) {
     let fragment;
     try {
       pathname = normalizeUrlPath(target.pathname);
-      // A text directive after ':~:' is not part of the element id it may follow.
-      const directive = target.hash.indexOf(':~:');
-      fragment = decodeFragment(directive === -1 ? target.hash : target.hash.slice(0, directive));
+      fragment = elementFragment(target.hash);
     } catch (error) {
       findings.push({kind: 'invalid-target', target: link.url, sources: link.sources, error: error.message});
       continue;
@@ -594,7 +599,7 @@ export function checkSameSite(inventoryInput) {
     }
     const finalFragment = resolved.fragment;
     // Browsers scroll to the top for '#top' (any case) when no element has that id.
-    if (finalFragment && !finalFragment.startsWith(':~:text=') && finalFragment.toLowerCase() !== 'top' &&
+    if (finalFragment && finalFragment.toLowerCase() !== 'top' &&
         resolved.html && !resolved.html.fragments.has(finalFragment)) {
       findings.push({kind: 'missing-fragment', target: link.url, pathname, ...redirected, fragment: finalFragment,
         sources: link.sources});
@@ -972,7 +977,8 @@ function displayItem(item) {
   const target = item.target ?? item.url ?? item.href ?? '(unknown target)';
   const reason = item.reason ?? item.error ?? item.kind ?? item.status;
   const sources = item.sources ?? (item.source ? [item.source] : []);
-  return `${target} — ${reason}${sources.length ? ` — from ${sources.slice(0, 3).join(', ')}` : ''}`;
+  const landing = item.resolved_path ? ` (redirects to ${item.resolved_path})` : '';
+  return `${target}${landing} — ${reason}${sources.length ? ` — from ${sources.slice(0, 3).join(', ')}` : ''}`;
 }
 
 function markdownCode(value) {

@@ -339,6 +339,22 @@ Reviewer findings:
   too; the graph verifier compares sources decoded per segment, as the same-site checker does, and
   reports an incomplete UTF-8 escape with its line; the spec states that `#top` falls back to the
   page top only when no element has that id.
+- Tenth round, and user decisions (2026-12-02, "1A 2A 3B 4A"):
+  - 1A, ingest: the wildcard resolution added to `ingest/learn_links.py` in the eighth and ninth
+    rounds had its own false results (`#top`, an encoded `/`, a fragment behind two redirects).
+    Reverted to master; the gap is recorded in the spec. The required same-site job resolves these
+    links correctly and blocks merging, so the ingest report loses only an early warning.
+  - 2A, checkers: the element id now ends at a literal `:~:` before decoding, for link and redirect
+    fragments alike, and the old decoded-prefix exemption is removed (an encoded `%3A~%3A` no
+    longer skips the anchor check; this predates the PR). A source escape must use uppercase hex,
+    so `%c3` and `%C3` cannot be two spellings. Tests cover both.
+  - 3B, Go helper packages: `pkg`, `pkg/matcher`, `pkg/iprange` and `pkg/stm` stay on the go.d.plugin
+    page. Their own references exist only on GitHub; the go.d.plugin collector guide links the
+    helper-packages guide, and no rule sends Learn readers to GitHub.
+  - Accepted, records: the skill's rename runbook covers a moved upstream file; the spec names both
+    kinds of `/docs/agent/` rule; the CI summary shows where a broken redirected link lands.
+  - 4A: one final review round; if it reports only checker edge cases, they are recorded and the
+    review cycle stops.
 - PR bots after the seventh round: a target starting with `/\` (which browsers read as
   protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
   source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to

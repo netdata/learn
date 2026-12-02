@@ -16,14 +16,6 @@ NETLIFY = """# section: static << START
 [[redirects]]
   from="/docs/items/:name/details"
   to="/docs/target"
-
-[[redirects]]
-  from="/docs/relocated/*"
-  to="/docs/:splat"
-
-[[redirects]]
-  from="/docs/retired/*"
-  to="/docs/no-longer-here"
 # section: static << END
 """
 
@@ -121,42 +113,6 @@ class LearnLinkTests(unittest.TestCase):
                 ),
             ],
         )
-
-    def test_wildcard_child_must_land_on_an_existing_page(self):
-        # A relocated section's wildcard covers every child, including mistyped ones.
-        broken = self.broken(
-            "[ok](https://learn.netdata.cloud/docs/relocated/target) "
-            "[anchor](https://learn.netdata.cloud/docs/relocated/target#virtual-nodes) "
-            "[gone](https://learn.netdata.cloud/docs/relocated/target#renamed-heading) "
-            "[typo](https://learn.netdata.cloud/docs/relocated/targte)"
-        )
-        self.assertEqual(
-            [(item.url, item.reason) for item in broken],
-            [
-                ("https://learn.netdata.cloud/docs/relocated/target#renamed-heading", "missing anchor #renamed-heading"),
-                ("https://learn.netdata.cloud/docs/relocated/targte", "missing page"),
-            ],
-        )
-
-    def test_fixed_wildcard_destination_must_exist_and_escapes_decode_once(self):
-        broken = self.broken(
-            "[retired](https://learn.netdata.cloud/docs/retired/page) "
-            "[escaped](https://learn.netdata.cloud/docs/relocated/%2574arget)"
-        )
-        self.assertEqual(
-            [(item.url, item.reason) for item in broken],
-            [
-                ("https://learn.netdata.cloud/docs/relocated/%2574arget", "missing page"),
-                ("https://learn.netdata.cloud/docs/retired/page", "missing page"),
-            ],
-        )
-
-    def test_text_directive_after_an_anchor_checks_only_the_anchor(self):
-        broken = self.broken(
-            "[ok](https://learn.netdata.cloud/docs/target#virtual-nodes:~:text=Virtual) "
-            "[bad](https://learn.netdata.cloud/docs/target#nope:~:text=Virtual)"
-        )
-        self.assertEqual([item.reason for item in broken], ["missing anchor #nope"])
 
     def test_ignores_links_inside_code(self):
         body = (

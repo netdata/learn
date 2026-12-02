@@ -51,8 +51,9 @@ Do not use this skill for:
   destination is checked like an exact rule.
 - Renames under a relocated section, two cases:
   - A route the legacy catalogue tracks (`LegacyLearnCorrelateLinksWithGHURLs.json`, such as SNMP
-    Trap Profile Format): ingest stops with "Static wildcard conflicts" before it changes the
-    catalogue or `netlify.toml`.
+    Trap Profile Format) whose GitHub source file still exists: ingest stops with "Static wildcard
+    conflicts" before it changes the catalogue or `netlify.toml`. If the source file moved too,
+    the catalogue entry no longer resolves, ingest succeeds, and the build verifier fails as below.
   - A pinned route the catalogue does not track (such as SNMP Traps Quick Start): ingest succeeds
     and the build verifier fails ("Historical ... route is not terminal").
   In both, add an exact rule from the old address to the renamed page above the section wildcard,

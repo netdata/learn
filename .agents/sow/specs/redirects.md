@@ -29,8 +29,9 @@ current page.
 - New wildcards are added only for relocated sections and for decoding a literal `&amp;` segment
   across a section (the legacy `/docs/agent/netdata-cloud/*` wildcard below predates this policy). A section wildcard also aliases pages added later under the new prefix, and sends unknown
   children to the new prefix, where they answer 404 as before.
-- Under the legacy `/docs/agent/` prefix, new rules are exact, for addresses whose page exists under
-  `/docs/`; unmatched addresses answer 404. The older `/docs/agent/netdata-cloud/*` wildcard is the
+- Under the legacy `/docs/agent/` prefix, new rules are exact: prefix aliases to the same path
+  under `/docs/` when that page exists, and hand-chosen targets for former pages whose subject moved;
+  unmatched addresses answer 404. The older `/docs/agent/netdata-cloud/*` wildcard is the
   one exception and sends every child to Spaces and Rooms.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
@@ -55,6 +56,9 @@ current page.
 
 - A `:splat` wildcard child that lands on another rule's source (a two-hop chain) is not detected
   automatically: SOW-0004. The escaped notifications wildcard already has such children on master.
+- The ingest broken-link report (`ingest/learn_links.py`) accepts any link that matches a wildcard
+  source without checking where it lands (by user decision, 2026-12-02, "1A"); the required
+  same-site job follows the redirect and reports a missing page or fragment.
 - A wildcard whose target is another host is not registered for shadowing checks, so an exact rule
   after it would be shadowed silently (pre-existing; every current wildcard targets a path).
 - The rendered-link gate compares a link to exact redirect sources as spelled, so a link that adds
