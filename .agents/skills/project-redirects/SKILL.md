@@ -57,6 +57,9 @@ Do not use this skill for:
   In both, add an exact rule from the old address to the renamed page above the section wildcard,
   in both files. The verifier accepts it only when the relocated page no longer renders and the
   rule lands on a rendered page in one hop; ingest skips its generated rule for that source.
+- Rendered pages must not link to a redirect source; the one allowed exception is `/`
+  (`allowed_rendered_redirect_sources` in `config/redirect-policy.json`), which is not a rendered
+  page itself and redirects to Ask Nedi.
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
 - The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.
@@ -95,7 +98,8 @@ Do not use this skill for:
 1. Collect the dead URLs and their evidence (backlinks, request counts, repository history).
 2. Check each URL live (`curl -s -o /dev/null -w '%{http_code} %{redirect_url}'`) and against the
    existing rules; drop those already handled.
-3. Choose each target; confirm it is a rendered route and not itself a redirect source.
+3. Choose each target; confirm it is a rendered route, or a published file for an asset alias such
+   as the favicon, and not itself a redirect source. Write same-site targets as paths.
 4. Write the rules to `static.toml` and mirror the static section into `netlify.toml`.
 5. For a relocated section, add its inventory to the policy and its tests.
 

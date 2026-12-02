@@ -266,6 +266,12 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph(options(exactFilename))).toThrow(/Redirect chain or cycle/);
   }, 15000);
 
+  it('rejects an absolute redirect target on Learn itself', async () => {
+    const filename = await mutatedNetlify((text) =>
+      appendRule(text, '/test/absolute', 'https://LEARN.netdata.cloud/docs/no-such-page'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Same-site redirect target must be a path/);
+  });
+
   it('fails closed on unmodelled Netlify redirect fields', () => {
     expect(() => parseRedirects(
       '[[redirects]]\n  from="/old"\n  to="/new"\n  status=302\n',

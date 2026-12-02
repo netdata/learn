@@ -175,7 +175,7 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- Deploy preview of the pull request at commit `a5228cd64` (rules unchanged after it): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
+- Deploy preview of the pull request at commit `de0db3ef2`, after the last rule change (the sixth-review targets and the BIND guide): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
   Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
 - Build gates: 4,319 redirects verified, 60 historical routes of relocated sections, rendered links
   clean, site gate clean against its baseline.
@@ -277,6 +277,12 @@ Reviewer findings:
   - Accepted, records: the spec states the hop limit, that leaving Learn ends the check, and two
     pre-existing verifier gaps (absolute Learn destinations, trailing-slash spellings in the
     rendered-link gate); SOW-0003 records its spec; the preview record below covers the final rules.
+- PR bots after the sixth round: the graph verifier now rejects an absolute Learn URL as a target
+  (it would have skipped the rendered-target check); the skill checklist accepts published files
+  for asset aliases and names the `/` link exception. Rejected: pinning each renamed-page override
+  target in the policy. The verifier cannot judge the subject of any exact rule; the override is a
+  reviewed rule like every other, and a policy pin would record the same decision twice. Shared
+  audit placeholder names: reported to the user for the shared skill.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative

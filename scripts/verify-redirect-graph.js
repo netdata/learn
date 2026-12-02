@@ -1,6 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// Learn's own host: an absolute URL on it would skip the rendered-target and chain checks.
+const SITE_HOSTNAME = 'learn.netdata.cloud';
+
 function normalizeRoute(value) {
   const pathname = value.split(/[?#]/, 1)[0];
   return pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
@@ -78,6 +81,9 @@ function validateSource(rule) {
     let url;
     try { url = new URL(rule.to); } catch { throw new Error(`Malformed external redirect target at line ${rule.line}: ${rule.to}`); }
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error(`Unsupported redirect target at line ${rule.line}: ${rule.to}`);
+    if (url.hostname.toLowerCase() === SITE_HOSTNAME) {
+      throw new Error(`Same-site redirect target must be a path at line ${rule.line}: ${rule.to}`);
+    }
   }
 }
 

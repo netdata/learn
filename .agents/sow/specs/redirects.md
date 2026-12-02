@@ -15,7 +15,8 @@ current page.
 ## Guarantees
 
 - Every exact same-site rule, and every pinned historical route of a relocated section, ends on a
-  rendered page or a published file (such as the favicon image) in one hop: no chains, no cycles, no
+  rendered page or a published file (such as the favicon image) in one hop (same-site targets are
+  written as paths; an absolute Learn URL is rejected): no chains, no cycles, no
   target that is itself a redirect source or that does not render. Other children of a wildcard are
   not guaranteed: they may land on a 404 or take a second hop (Known gaps). Rules to other hosts are
   only checked to be valid URLs.
@@ -50,7 +51,5 @@ current page.
 
 - A `:splat` wildcard child that lands on another rule's source (a two-hop chain) is not detected
   automatically: SOW-0004. The escaped notifications wildcard already has such children on master.
-- The graph verifier treats an absolute `https://learn.netdata.cloud/...` destination as an
-  external URL, so it does not check that it renders; no rule uses one today.
 - The rendered-link gate compares a link to exact redirect sources as spelled, so a link that adds
   a trailing slash to a redirect source is not caught there; the same-site job resolves it.

@@ -29,7 +29,9 @@ Facts:
   (`/docs/alerts-&amp;-notifications/*`), such as `configure-health-alerts`, reach a second redirect.
   SOW-0002 added an exact exception for the one child its batch made reachable.
 - Renames of pinned routes are handled outside this SOW: SOW-0002's fifth and sixth reviews added
-  the verifier override and made ingest fail before it changes the catalogue.
+  the verifier override and made ingest fail on a wildcard conflict before it changes the
+  catalogue. In scope here: `main` still appends to the catalogue before it writes `netlify.toml`,
+  so an I/O error on that write can leave the two files out of sync.
 - The same-site link job (SOW-0003) would report a rendered link that ended on a missing page, but
   not a working two-hop chain.
 
