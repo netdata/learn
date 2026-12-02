@@ -18,6 +18,7 @@ import {
   networkTargets,
   newlyIntroducedThirdParty,
   normalizeUrlPath,
+  parseRedirectRules,
   parseRedirectSources,
   probeTargets,
   probeUrl,
@@ -265,6 +266,19 @@ test('reports a same-host redirect destination on a non-default port', () => {
   assert.equal(findings.length, 1);
   assert.equal(findings[0].kind, 'invalid-target');
   assert.match(findings[0].error, /non-default port 8443/);
+});
+
+test('treats a root-dotted Learn host in a redirect destination as same-site', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/dotted']});
+  subject.redirect_rules = [{from: '/dotted', to: 'https://www.netdata.cloud./no-such-page'}];
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].target, 'https://www.netdata.cloud/dotted');
+});
+
+test('rejects a redirect source that encodes a pattern character', () => {
+  assert.throws(() => parseRedirectRules('[[redirects]]\n  from="/docs/example/%3Alegacy"\n  to="/docs/x"\n', 'https://learn.netdata.cloud'),
+    /encodes a pattern character/);
 });
 
 test('judges a redirect port against the destination scheme', () => {

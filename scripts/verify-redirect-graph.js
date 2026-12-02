@@ -66,9 +66,16 @@ function validateSource(rule) {
   if (!rule.from.startsWith('/')) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   if (/[?#\s]/.test(rule.from)) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   validatePercentEncoding(rule.from, rule.line, 'source');
+  // Checkers decode sources before matching, so an encoded ':' or '*' would turn into pattern syntax.
+  if (/%(?:3a|2a)/i.test(rule.from)) {
+    throw new Error(`Encoded pattern character in redirect source at line ${rule.line}: ${rule.from}`);
+  }
   const stars = [...rule.from.matchAll(/\*/g)];
   if (stars.length > 1 || (stars.length === 1 && !rule.from.endsWith('/*')) || rule.from.includes(':')) {
     throw new Error(`Unsupported redirect source pattern at line ${rule.line}: ${rule.from}`);
+  }
+  if (rule.to.startsWith('//')) {
+    throw new Error(`Protocol-relative redirect target at line ${rule.line}: ${rule.to}; write a path or an absolute URL`);
   }
   if (rule.to.startsWith('/')) {
     if (/[?#\s]/.test(rule.to)) throw new Error(`Malformed redirect target at line ${rule.line}: ${rule.to}`);
@@ -81,7 +88,7 @@ function validateSource(rule) {
     let url;
     try { url = new URL(rule.to); } catch { throw new Error(`Malformed external redirect target at line ${rule.line}: ${rule.to}`); }
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error(`Unsupported redirect target at line ${rule.line}: ${rule.to}`);
-    if (url.hostname.toLowerCase() === SITE_HOSTNAME) {
+    if (url.hostname.toLowerCase().replace(/\.$/, '') === SITE_HOSTNAME) {
       throw new Error(`Same-site redirect target must be a path at line ${rule.line}: ${rule.to}`);
     }
   }

@@ -1881,11 +1881,11 @@
 
 [[redirects]]
   from="/docs/agent/parser"
-  to="/docs/developer-and-contributor-corner/libnetdata"
+  to="/docs/developer-and-contributor-corner/external-plugins"
 
 [[redirects]]
   from="/docs/agent/spawn"
-  to="/docs/developer-and-contributor-corner"
+  to="/docs/developer-and-contributor-corner/libnetdata"
 
 [[redirects]]
   from="/docs/agent/tests"
@@ -1893,7 +1893,7 @@
 
 [[redirects]]
   from="/docs/agent/tests/ebpf"
-  to="/docs/developer-and-contributor-corner"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/ebpf-sync"
 
 [[redirects]]
   from="/docs/agent/web/gui/dashboard"

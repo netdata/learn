@@ -268,8 +268,9 @@ Reviewer findings:
     rendering; while it renders, an override fails ("override replaces a live page"). The test now
     covers a real rename and that rejection.
   - Accepted, ingest: `ingest/autogenerateRedirects.py` renders `netlify.toml` (and raises on a
-    static wildcard conflict) before it appends moved pages to the legacy catalogue, so a failed
-    ingest leaves both files unchanged; a test drives `main` through the conflict. The skill
+    static wildcard conflict) before it appends moved pages to the legacy catalogue, so an ingest
+    stopped by that conflict leaves both files unchanged (an I/O error on the final write is
+    tracked in SOW-0004); a test drives `main` through the conflict. The skill
     separates catalogue-tracked renames (ingest stops) from untracked pinned routes (the build
     fails).
   - Accepted, same-site checker: a redirect port is judged against the destination's own scheme;
@@ -283,6 +284,22 @@ Reviewer findings:
   target in the policy. The verifier cannot judge the subject of any exact rule; the override is a
   reviewed rule like every other, and a policy pin would record the same decision twice. Shared
   audit placeholder names: reported to the user for the shared skill.
+- Seventh round:
+  - Accepted, targets: the former parser guide (streaming and plugin input) goes to External
+    Plugins, which documents the protocol it parses; the spawn server alias goes to libnetdata,
+    where the spawn server now lives; the eBPF test README (the synchronization tester) goes to
+    the eBPF Sync collector page.
+  - Accepted, gates: the graph verifier rejects a protocol-relative target, an absolute target on
+    `learn.netdata.cloud.` (root dot) as well as the plain host, and a source that encodes `:` or
+    `*` (the checkers decode sources, which would turn it into pattern syntax). The same-site
+    checker treats a root-dotted host as the same host and rejects such sources too. No current
+    rule uses any of these forms.
+  - Accepted, records: this SOW's superseded audit statements and the ingest claim are corrected;
+    `AGENTS.md` states that the `src/seo` tests need a build; the spec records the external-target
+    wildcard gap below as pre-existing.
+  - Shared audit coverage (`.mjs` in the changed-file mode, `.mdx` in the default mode, a quoted
+    YAML `community` key): the file is the shared skill's audit; reported to the user for that
+    repository, as before.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative
@@ -357,10 +374,10 @@ Follow-up mapping:
   bootstrap skill's audit; by user decision (2026-12-01) it was fixed in the repository that
   maintains that skill (its SOW-0164, commit `146e45c`), and `.agents/sow/audit.sh` here was
   refreshed from that version (it now fails closed without Perl, counts missing runtime `SKILL.md`
-  files in the verdict, and matches only dated regression headings). Two PR-bot findings remain in
-  that shared version too: a line containing both a bearer credential and the word `token` is
-  exempted, and an email address is exempted when any example domain appears on its line. Rejected
-  here for the same reason (shared tool); reported to the user for that repository.
+  files in the verdict, and matches only dated regression headings). Two later PR-bot findings (a line
+  containing both a bearer credential and the word `token` was exempted; an email address was
+  exempted when any example domain appeared on its line) are superseded: the shared skill fixed
+  them (its SOW-0165, commit `c2a60c1`) and this copy was refreshed from it.
 - Supported AI Clients still lists the retired Netdata Web Client: rejected here, because the page
   is generated from netdata/netdata docs; by user decision (2026-12-01) it is fixed by
   netdata/netdata#25108.

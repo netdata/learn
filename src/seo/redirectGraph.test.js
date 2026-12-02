@@ -270,6 +270,17 @@ describe('Netlify redirect graph gate', () => {
     const filename = await mutatedNetlify((text) =>
       appendRule(text, '/test/absolute', 'https://LEARN.netdata.cloud/docs/no-such-page'));
     expect(() => verifyRedirectGraph(options(filename))).toThrow(/Same-site redirect target must be a path/);
+    const rooted = await mutatedNetlify((text) =>
+      appendRule(text, '/test/absolute', 'https://learn.netdata.cloud./docs/no-such-page'));
+    expect(() => verifyRedirectGraph(options(rooted))).toThrow(/Same-site redirect target must be a path/);
+    const relative = await mutatedNetlify((text) =>
+      appendRule(text, '/test/absolute', '//learn.netdata.cloud/docs/no-such-page'));
+    expect(() => verifyRedirectGraph(options(relative))).toThrow(/Protocol-relative redirect target/);
+  });
+
+  it('rejects an encoded pattern character in a redirect source', async () => {
+    const filename = await mutatedNetlify((text) => appendRule(text, '/test/%3Alegacy', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Encoded pattern character/);
   });
 
   it('fails closed on unmodelled Netlify redirect fields', () => {

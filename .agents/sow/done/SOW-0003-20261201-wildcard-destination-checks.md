@@ -154,7 +154,7 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- `tests/link_integrity.test.mjs` (as of the commit that closes the sixth-review fixes): 32 pass,
+- `tests/link_integrity.test.mjs` (as of the commit that closes the seventh-review fixes): 34 pass,
   including the new cases: a wildcard to a missing page
   (reported with its final path), a redirect whose target lacks the fragment, a two-hop chain that
   ends on a page, a cycle, a redirect to another host, first-match ordering, trailing-slash

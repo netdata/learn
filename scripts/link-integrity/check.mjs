@@ -215,10 +215,14 @@ export function parseRedirectRules(text, siteOrigin) {
     let source = match[1];
     if (/^https?:\/\//i.test(source)) {
       const absolute = new URL(source);
-      if (absolute.hostname.toLowerCase() !== site.hostname.toLowerCase()) continue;
+      if (!sameHostname(absolute.hostname, site.hostname)) continue;
       source = absolute.pathname;
     }
     if (!source.startsWith('/') || /[?#]/.test(source)) continue;
+    // Decoding would turn an encoded ':' or '*' into pattern syntax Netlify never applied.
+    if (/%(?:3a|2a)/i.test(source)) {
+      throw new LinkIntegrityError(`redirect source encodes a pattern character: ${source}`);
+    }
     const target = block[1].match(/(?:^|\n)\s*to\s*=\s*"([^"]+)"/);
     rules.push({from: normalizeUrlPath(source), to: target ? target[1] : null});
   }
@@ -528,7 +532,9 @@ function htmlRouteMap(inventory) {
 }
 
 function sameHostname(left, right) {
-  return left.toLowerCase() === right.toLowerCase();
+  // A trailing root dot names the same DNS host.
+  const host = (value) => value.toLowerCase().replace(/\.$/, '');
+  return host(left) === host(right);
 }
 
 export function checkSameSite(inventoryInput) {
