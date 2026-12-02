@@ -318,7 +318,7 @@ Reviewer findings:
   - Recorded, not changed: two relocated SNMP Traps headings were renamed by the owning source, so
     their old fragments open at the page top (spec, Known gaps); the root-dotted host limit of the
     rendered-link gate is in the spec too. Corrected the Zabbix record above.
-  - Shared audit coverage again: awaiting the user's routing decision.
+  - Shared audit coverage again: tracked by user decision "A" (see Followup).
 - Ninth round:
   - Accepted, verifier: decoding sources only for duplicate detection left matching and shadow
     checks on the raw spelling (`/docs/snmp-traps/%71uick-start` below the SNMP wildcard would
@@ -332,8 +332,8 @@ Reviewer findings:
     is checked.
   - Accepted, records: the spec and skill state the wildcard policy for new rules and name the
     legacy `/docs/agent/netdata-cloud/*` exception.
-  - Shared audit coverage: still awaiting the user's routing decision; this SOW cannot record a
-    follow-up for it until then.
+  - Shared audit coverage: by user decision (2026-12-02, "A") tracked in the shared skill's
+    repository (see Followup).
 - PR bots after the ninth round: the ingest report decodes a wildcard's captured remainder once
   (a link escaping `%25` no longer lands on another page) and checks fixed wildcard destinations
   too; the graph verifier compares sources decoded per segment, as the same-site checker does, and
@@ -436,3 +436,8 @@ Dead Learn URLs with backlinks or recurring requests now land on their current p
 ## Followup
 
 - SOW-0004 (pending): wildcard aliases that land on another rule's source.
+- Shared audit coverage gaps (`.mjs` in the changed-file mode, `.mdx` under specs and skills in the
+  default mode, a quoted `community` key, identifier-style placeholders reported as bearer tokens,
+  a quoted password containing `,` or `&`): by user decision (2026-12-02, "A") tracked as SOW-0166
+  (pending) in the repository that maintains the shared bootstrap-sow skill; `.agents/sow/audit.sh`
+  here is refreshed from that skill once it is fixed.
