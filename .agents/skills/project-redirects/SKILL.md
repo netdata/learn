@@ -79,7 +79,8 @@ Do not use this skill for:
   and the target before choosing. A removed collector whose module no longer exists goes to
   the current collector category index for its subject (for example Hardware and Sensors,
   Applications), or `/docs/collecting-metrics` when no category fits; never to a sibling collector
-  of the same plugin (SOW-0002: Zabbix). A removed feature that a reference page still documents
+  of the same plugin (SOW-0002: Zabbix). A removed shared component that upstream folded into one
+  collector goes to that collector (SOW-0002: the scripts.d Scheduler to Nagios). A removed feature that a reference page still documents
   goes to that reference (SOW-0002: `checks.plugin` to the Daemon Configuration Reference).
 - Add a batch under a dated comment that says what the batch is and how targets were chosen. Netlify
   uses the first match, so any rule whose source an earlier wildcard also matches must go above that

@@ -280,6 +280,12 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph(options(backslash))).toThrow(/Protocol-relative redirect target/);
   });
 
+  it('rejects two spellings of one redirect source', async () => {
+    const filename = await mutatedNetlify((text) =>
+      appendRule(appendRule(text, '/test/docker', '/docs/getting-started'), '/test/%64ocker', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Duplicate redirect identity \/test\/docker/);
+  });
+
   it('rejects an encoded pattern character in a redirect source', async () => {
     const filename = await mutatedNetlify((text) => appendRule(text, '/test/%3Alegacy', '/docs/getting-started'));
     expect(() => verifyRedirectGraph(options(filename))).toThrow(/Encoded pattern character/);

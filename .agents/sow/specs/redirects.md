@@ -33,8 +33,8 @@ current page.
   one exception and sends every child to Spaces and Rooms.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
-- A same-site link in the rendered site must reach a rendered page and fragment after following
-  redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
+- A same-site link in the rendered site must reach a rendered page and fragment (or `#top`, which
+  browsers treat as the top of any page) after following redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
   counts toward the limit).
 
 ## Enforcement
@@ -55,4 +55,8 @@ current page.
 - A wildcard whose target is another host is not registered for shadowing checks, so an exact rule
   after it would be shadowed silently (pre-existing; every current wildcard targets a path).
 - The rendered-link gate compares a link to exact redirect sources as spelled, so a link that adds
-  a trailing slash to a redirect source is not caught there; the same-site job resolves it.
+  a trailing slash to a redirect source, or names the host as `learn.netdata.cloud.`, is not caught
+  there; the same-site job resolves both.
+- Old fragments on a redirected page survive only when the owning source keeps the heading: the
+  relocated SNMP Traps pages renamed two headings (`#sources-and-attribution`,
+  `#profile-reload-behavior`), so those deep links open at the top of the right page.

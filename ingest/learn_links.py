@@ -356,8 +356,9 @@ def _redirect_matchers(netlify_path):
         if source.endswith("/*") or "/:" in source:
             expression = re.escape(normalize_route(source.removesuffix("/*")))
             expression = re.sub(r"/\\?:[^/]+", "/[^/]+", expression)
-            suffix = "(?:/.*)?" if source.endswith("/*") else ""
-            patterns.append(re.compile(f"^{expression}{suffix}$"))
+            suffix = "(?:/(?P<splat>.*))?" if source.endswith("/*") else ""
+            target = rule.get("to")
+            patterns.append((re.compile(f"^{expression}{suffix}$"), target if isinstance(target, str) else None))
         else:
             exact.add(normalize_route(source))
     return exact, patterns
@@ -396,6 +397,28 @@ def find_broken_learn_links(
             anchors_cache[route] = page_anchors(body)
         return anchors_cache[route]
 
+    def known(route):
+        return (
+            route in pages
+            or route in preserved
+            or route in _SITE_ROUTES
+            or route in static_routes
+            or route in redirects
+        )
+
+    def wildcard_lands(target):
+        # Netlify applies the first matching wildcard; a :splat destination must exist too, or
+        # a mistyped child of a relocated section would pass as a redirect.
+        for pattern, template in redirect_patterns:
+            match = pattern.match(target)
+            if not match:
+                continue
+            if not template or not template.startswith("/") or ":splat" not in template:
+                return True
+            splat = match.groupdict().get("splat") or ""
+            return known(normalize_route(template.split("#", 1)[0].replace(":splat", splat)))
+        return False
+
     broken = set()
     for route, (path, front_matter) in pages.items():
         source = front_matter.get("custom_edit_url") or path.as_posix()
@@ -418,7 +441,7 @@ def find_broken_learn_links(
                 target in _SITE_ROUTES
                 or target in static_routes
                 or target in redirects
-                or any(pattern.match(target) for pattern in redirect_patterns)
+                or wildcard_lands(target)
             ):
                 continue
             broken.add(BrokenLearnLink(repository, source, url, "missing page"))

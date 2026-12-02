@@ -16,6 +16,10 @@ NETLIFY = """# section: static << START
 [[redirects]]
   from="/docs/items/:name/details"
   to="/docs/target"
+
+[[redirects]]
+  from="/docs/relocated/*"
+  to="/docs/:splat"
 # section: static << END
 """
 
@@ -112,6 +116,17 @@ class LearnLinkTests(unittest.TestCase):
                     "https://github.com/netdata/netdata/edit/master/src/x/metadata.yaml",
                 ),
             ],
+        )
+
+    def test_wildcard_child_must_land_on_an_existing_page(self):
+        # A relocated section's wildcard covers every child, including mistyped ones.
+        broken = self.broken(
+            "[ok](https://learn.netdata.cloud/docs/relocated/target) "
+            "[typo](https://learn.netdata.cloud/docs/relocated/targte)"
+        )
+        self.assertEqual(
+            [(item.url, item.reason) for item in broken],
+            [("https://learn.netdata.cloud/docs/relocated/targte", "missing page")],
         )
 
     def test_ignores_links_inside_code(self):

@@ -197,8 +197,9 @@ Reviewer findings:
 - CodeRabbit: section inventories counted distinct suffix strings, so `/x` and `/x/` would pass as
   two routes; fixed by counting normalised full source paths.
 - Independent review (P2): the former Zabbix Preprocessing page redirected to the Nagios page, a
-  different collector of the same plugin; the Zabbix module no longer exists, so it now goes to
-  `/docs/collecting-metrics` like the other removed collectors. Same-failure search over the 84 rules
+  different collector of the same plugin; the Zabbix module no longer exists, so it went to
+  `/docs/collecting-metrics` like the other removed collectors (the sixth review moved it to the
+  Applications collector index). Same-failure search over the 84 rules
   outside the 302-rule `/docs/agent/` batch: no other target names a different subject (category pages go to their
   parent or, for FTP servers, to ProFTPD, the category's only collector per the ingest that moved it).
 - Independent review (P2): `.agents/sow/audit.sh` skipped `.agents/sow/done/` in its default
@@ -300,6 +301,24 @@ Reviewer findings:
   - Shared audit coverage (`.mjs` in the changed-file mode, `.mdx` in the default mode, a quoted
     YAML `community` key): the file is the shared skill's audit; reported to the user for that
     repository, as before.
+- Eighth round:
+  - Accepted, ingest: `ingest/learn_links.py` accepted any link that matched a wildcard source, so
+    a mistyped child of the new SNMP Traps wildcard would have passed the ingest broken-link
+    report. It now follows the first matching wildcard's `:splat` destination and reports the link
+    when that page does not exist. A test covers it; on the current docs the report is unchanged
+    (0 broken links before and after).
+  - Accepted, same-site checker: `#top` (any case) is accepted on any page, as browsers scroll to
+    the top when no element has that id.
+  - Accepted, verifier: two spellings of one source (`%64ocker` and `docker`) are now one identity
+    and fail as a duplicate.
+  - Rejected, Scheduler target: the shared scripts.d scheduler no longer exists; scheduling is
+    collector-local in the Nagios collector, the plugin's only collector (netdata/netdata @
+    3f7e5eb3d5, `src/go/plugin/scripts.d/README.md:3-5`). The Nagios page documents that
+    scheduling, so it is the successor, not a sibling.
+  - Recorded, not changed: two relocated SNMP Traps headings were renamed by the owning source, so
+    their old fragments open at the page top (spec, Known gaps); the root-dotted host limit of the
+    rendered-link gate is in the spec too. Corrected the Zabbix record above.
+  - Shared audit coverage again: awaiting the user's routing decision.
 - PR bots after the seventh round: a target starting with `/\` (which browsers read as
   protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
   source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to

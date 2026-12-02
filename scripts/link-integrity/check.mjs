@@ -591,8 +591,9 @@ export function checkSameSite(inventoryInput) {
       continue;
     }
     const finalFragment = resolved.fragment;
-    if (finalFragment && !finalFragment.startsWith(':~:text=') && resolved.html &&
-        !resolved.html.fragments.has(finalFragment)) {
+    // Browsers scroll to the top for '#top' (any case) when no element has that id.
+    if (finalFragment && !finalFragment.startsWith(':~:text=') && finalFragment.toLowerCase() !== 'top' &&
+        resolved.html && !resolved.html.fragments.has(finalFragment)) {
       findings.push({kind: 'missing-fragment', target: link.url, pathname, ...redirected, fragment: finalFragment,
         sources: link.sources});
     }

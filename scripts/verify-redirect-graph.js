@@ -148,7 +148,9 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
 
   for (const rule of rules) {
     validateSource(rule);
-    const identity = normalizeRoute(rule.from);
+    // Compare decoded spellings: the same-site checker decodes sources, so two spellings of one
+    // path would otherwise pass here as distinct rules.
+    const identity = normalizeRoute(decodeURI(rule.from));
     const previous = identities.get(identity);
     if (previous) {
       const kind = normalizeRoute(previous.to) === normalizeRoute(rule.to) ? 'Duplicate' : 'Conflicting';
