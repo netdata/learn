@@ -175,7 +175,7 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- Deploy preview of the pull request at commit `de0db3ef2`, after the last rule change (the sixth-review targets and the BIND guide): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
+- Deploy preview of the pull request at commit `82fe87647` (the same files as `69c62a929`, which only rewrote its message), after the last rule change (the seventh-review targets): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
   Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
 - Build gates: 4,319 redirects verified, 60 historical routes of relocated sections, rendered links
   clean, site gate clean against its baseline.
@@ -300,6 +300,10 @@ Reviewer findings:
   - Shared audit coverage (`.mjs` in the changed-file mode, `.mdx` in the default mode, a quoted
     YAML `community` key): the file is the shared skill's audit; reported to the user for that
     repository, as before.
+- PR bots after the seventh round: a target starting with `/\` (which browsers read as
+  protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
+  source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to
+  the user for the shared skill, with the other audit gaps.
 - PR bots (CodeRabbit, cubic) on the later commits: section-inventory normalization now has a
   regression test; the same-site resolver matches parameter rules with either trailing slash and
   resolves dot segments, protocol-relative hosts and named `:splat` parameters in rules; the redirects skill states where a batch must go relative

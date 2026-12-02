@@ -277,6 +277,8 @@ test('treats a root-dotted Learn host in a redirect destination as same-site', (
 });
 
 test('rejects a redirect source that encodes a pattern character', () => {
+  assert.throws(() => parseRedirectRules('[[redirects]]\n  from="/docs/example/%2Alegacy"\n  to="/docs/x"\n', 'https://learn.netdata.cloud'),
+    /encodes a pattern character/);
   assert.throws(() => parseRedirectRules('[[redirects]]\n  from="/docs/example/%3Alegacy"\n  to="/docs/x"\n', 'https://learn.netdata.cloud'),
     /encodes a pattern character/);
 });

@@ -16,8 +16,8 @@ current page.
 
 - Every exact same-site rule, and every pinned historical route of a relocated section, ends on a
   rendered page or a published file (such as the favicon image) in one hop (same-site targets are
-  written as paths; an absolute or protocol-relative Learn URL, and a source that encodes `:` or
-  `*`, are rejected): no chains, no cycles, no
+  written as paths; an absolute Learn URL, any protocol-relative target (including one that starts
+  with `/\`), a backslash in a target, and a source that encodes `:` or `*` are rejected): no chains, no cycles, no
   target that is itself a redirect source or that does not render. Other children of a wildcard are
   not guaranteed: they may land on a 404 or take a second hop (Known gaps). Rules to other hosts are
   only checked to be valid URLs.

@@ -276,6 +276,8 @@ describe('Netlify redirect graph gate', () => {
     const relative = await mutatedNetlify((text) =>
       appendRule(text, '/test/absolute', '//learn.netdata.cloud/docs/no-such-page'));
     expect(() => verifyRedirectGraph(options(relative))).toThrow(/Protocol-relative redirect target/);
+    const backslash = await mutatedNetlify((text) => appendRule(text, '/test/absolute', '/\\evil.example/path'));
+    expect(() => verifyRedirectGraph(options(backslash))).toThrow(/Protocol-relative redirect target/);
   });
 
   it('rejects an encoded pattern character in a redirect source', async () => {

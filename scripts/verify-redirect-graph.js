@@ -74,9 +74,11 @@ function validateSource(rule) {
   if (stars.length > 1 || (stars.length === 1 && !rule.from.endsWith('/*')) || rule.from.includes(':')) {
     throw new Error(`Unsupported redirect source pattern at line ${rule.line}: ${rule.from}`);
   }
-  if (rule.to.startsWith('//')) {
+  // Browsers read a backslash as '/', so '/\host' is protocol-relative too.
+  if (/^[/\\]{2}/.test(rule.to)) {
     throw new Error(`Protocol-relative redirect target at line ${rule.line}: ${rule.to}; write a path or an absolute URL`);
   }
+  if (rule.to.includes('\\')) throw new Error(`Backslash in redirect target at line ${rule.line}: ${rule.to}`);
   if (rule.to.startsWith('/')) {
     if (/[?#\s]/.test(rule.to)) throw new Error(`Malformed redirect target at line ${rule.line}: ${rule.to}`);
     validatePercentEncoding(rule.to, rule.line, 'target');
