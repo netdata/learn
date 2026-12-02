@@ -175,7 +175,7 @@ As in the Pre-Implementation Gate.
 
 Acceptance criteria evidence:
 
-- Deploy preview of the pull request at commit `82fe87647` (the same files as `69c62a929`, which only rewrote its message), after the last rule change (the seventh-review targets): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
+- Deploy preview of the pull request at commit `aa850e965`, after the last rule change (the RetroShare target from the eleventh review): 407 checks (382 new exact rules, 8 `&amp;` paths, 17 SNMP
   Traps pages), each 301 to the expected target and 200 after one hop; 0 failures.
 - Build gates: 4,319 redirects verified, 60 historical routes of relocated sections, rendered links
   clean, site gate clean against its baseline.
@@ -183,7 +183,7 @@ Acceptance criteria evidence:
 Tests or equivalent validation:
 
 - Final state (the commit that records this line, after the tenth review and its PR-bot round;
-  redirect rules unchanged since the deploy-preview check above): `npm run build:netlify` passes
+  the deploy-preview check above covers the final rules): `npm run build:netlify` passes
   (4,319 redirects, 60 historical routes); same-site job on the full build: 50,251 links, 0
   failures; `node --test tests/link_integrity.test.mjs`: 34 pass; `npx vitest run src/seo`: all
   pass; ingest tests (`test_learn_links.py`, `test_legacy_redirect_gate.py`,

@@ -367,6 +367,7 @@ test('classifies exact Netdata hosts without substring ownership mistakes', () =
     'https://learn.netdata.cloud/docs/a',
     'https://example.com/a',
     'https://www.netdata.cloud/internal',
+    'https://www.netdata.cloud./internal',
   ]});
   assert.deepEqual(networkTargets(subject, policy(), 'cross-site').map((item) => item.url), [
     'https://learn.netdata.cloud/docs/a',

@@ -85,7 +85,8 @@ Affected contracts and surfaces:
   job's findings (new optional `resolved_path`), and its tests. The cross-site and third-party jobs
   do not read `redirect_rules`; the shared inventory validator they use still requires
   `redirect_sources`. The host comparison now ignores a trailing root dot, so a link to
-  `learn.netdata.cloud.` is classified as same-site rather than cross-site.
+  `learn.netdata.cloud.` is classified as same-site rather than cross-site, so the advisory
+  cross-site report no longer lists such links; a test covers this classification.
 
 Existing patterns to reuse:
 
