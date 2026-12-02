@@ -83,7 +83,9 @@ Affected contracts and surfaces:
 - The inventory JSON (new `redirect_rules` array, required only by the same-site check;
   `redirect_sources` kept), the same-site
   job's findings (new optional `resolved_path`), and its tests. The cross-site and third-party jobs
-  read neither field.
+  do not read `redirect_rules`; the shared inventory validator they use still requires
+  `redirect_sources`. The host comparison now ignores a trailing root dot, so a link to
+  `learn.netdata.cloud.` is classified as same-site rather than cross-site.
 
 Existing patterns to reuse:
 

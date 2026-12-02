@@ -362,6 +362,27 @@ Reviewer findings:
     kinds of `/docs/agent/` rule; the CI summary shows where a broken redirected link lands.
   - 4A: one final review round; if it reports only checker edge cases, they are recorded and the
     review cycle stops.
+- Eleventh (final) round, closed under decision 4A:
+  - Accepted, target: the RetroShare alias goes to the netdata.cloud RetroShare guide, which covers
+    the old page's metrics (bandwidth, peers, DHT) and says how to collect them now that the
+    collector is gone (read 2026-12-02), as the BIND alias does. Energi Core Wallet stays on
+    Collecting Metrics: its netdata.cloud guide still describes the removed collector's charts.
+  - Accepted, runbook: when an upstream file and its slug both move, ingest pairs moves by GitHub
+    source and generates no redirect for the page's previous address under the new prefix; the
+    skill now requires an exact rule for that address too.
+  - Accepted, records: SOW-0003 states the advisory jobs' remaining dependency on
+    `redirect_sources` and the root-dot host classification change.
+  - Recorded, not changed (checker edge case, decision 4A): the graph verifier's encoded-spelling
+    comparison with rendered files is a known gap in the spec.
+  - Recorded, not changed: the netdata.cloud BIND guide links its setup instructions to
+    `/docs/agent/collectors/go.d.plugin/modules/bind/`, which an existing rule sends to Collecting
+    Metrics; the link belongs to the website repository.
+  - Shared audit: fixed in the shared skill (ai-installer `c9fe415`, its SOW-0166);
+    `.agents/sow/audit.sh` here is refreshed from it. Default scan: clean. The optional modes find
+    nothing in this SOW's artifacts: the changed-file mode reports only third-party files in the
+    untracked, locally installed `scripts/site-build-gate/node_modules`, and the full-history mode
+    reports example addresses in published, ingested docs.
+  - The review cycle stops here (decision 4A).
 - PR bots after the tenth round: a raw non-ASCII source is rejected (it must be percent-encoded),
   so a non-ASCII path has one spelling too; a test locks in that a missing id before a `:~:` text
   directive is reported; the spec names the link checker as the actor.
@@ -465,5 +486,5 @@ Dead Learn URLs with backlinks or recurring requests now land on their current p
 - Shared audit coverage gaps (`.mjs` in the changed-file mode, `.mdx` under specs and skills in the
   default mode, a quoted `community` key, identifier-style placeholders reported as bearer tokens,
   a quoted password containing `,` or `&`): by user decision (2026-12-02, "A") tracked as SOW-0166
-  (pending) in the repository that maintains the shared bootstrap-sow skill; `.agents/sow/audit.sh`
-  here is refreshed from that skill once it is fixed.
+  in the repository that maintains the shared bootstrap-sow skill; fixed there (commit `c9fe415`)
+  and `.agents/sow/audit.sh` here refreshed from it.

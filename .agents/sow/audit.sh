@@ -120,14 +120,14 @@ list_sensitive_files() {
   list_agents_files || return 1
   for sow_dir in ./.agents/sow/pending ./.agents/sow/current ./.agents/sow/done ./.agents/sow/specs; do
     if [ -d "$sow_dir" ]; then
-      find "$sow_dir" -type f -name '*.md' -print0 2>/dev/null || return 1
+      find "$sow_dir" -type f \( -name '*.md' -o -name '*.mdx' \) -print0 2>/dev/null || return 1
     fi
   done
   if [ -d ./.agents/sow/.todo-backup ]; then
     find ./.agents/sow/.todo-backup -maxdepth 1 -type f -name 'TODO*.md' -print0 2>/dev/null || return 1
   fi
   if [ -d ./.agents/skills ]; then
-    find ./.agents/skills -type f \( -name '*.md' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null || return 1
+    find ./.agents/skills -type f \( -name '*.md' -o -name '*.mdx' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null || return 1
   fi
   if [ "${SOW_AUDIT_SENSITIVE_FULL_HISTORY:-0}" = "1" ]; then
     find . -path ./.git -prune -o -type f \( -name '*.md' -o -name '*.mdx' -o -name '*.rst' -o -name '*.adoc' -o -name '*.txt' -o -name '*.yaml' -o -name '*.yml' \) -print0 2>/dev/null
@@ -138,7 +138,7 @@ list_sensitive_files() {
       git ls-files -o --exclude-standard -z 2>/dev/null
     } | perl -0ne '
       chomp;
-      print "./$_\0" if /\.(md|mdx|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|ts|tsx|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)\z/
+      print "./$_\0" if /\.(md|mdx|rst|adoc|txt|yaml|yml|json|toml|ini|conf|cfg|env|sh|bash|zsh|py|js|jsx|mjs|cjs|ts|tsx|mts|cts|go|rs|c|h|hpp|cpp|java|rb|php|lua|sql)\z/
         || m{(?:^|/)(README|CHANGELOG|CONTRIBUTING|Dockerfile|Makefile)(\..*)?\z};
     ' 2>/dev/null
   fi
@@ -165,6 +165,36 @@ scan_sensitive_files() {
       return 1;
     }
 
+    sub assignment_pattern {
+      my ($key_pattern, $bare_value) = @_;
+      # Preserve bare delimiters and keep quoted values intact.
+      my $quoted_value = qr/"((?:\\[^\r\n]|[^"\\\r\n])*)"|\x27((?:\x27\x27|[^\x27\r\n])*)\x27/;
+      return qr/\b$key_pattern\b["\x27]?\s*[:=]\s*(?:$quoted_value|\x60?($bare_value))/i;
+    }
+
+    my $credential_assignment = assignment_pattern(
+      qr/(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)/i,
+      qr/[^"\x27\x60\s<>{}\[\]&,]{8,}/,
+    );
+    my $community_assignment = assignment_pattern(
+      qr/(?:snmp[_-]?)?(?:community|community[_-]?string|rocommunity|rwcommunity)/i,
+      qr/[^"\x27\x60\s<>{}\[\]]{3,}/,
+    );
+
+    sub assignment_values {
+      my ($line, $pattern) = @_;
+      my @values;
+      while ($line =~ /$pattern/g) {
+        push @values, $1 // $2 // $3;
+      }
+      return @values;
+    }
+
+    sub is_wrapped_placeholder {
+      my ($value) = @_;
+      return $value =~ /\A(?:<[a-z][a-z0-9_-]*>|\[(?:redacted|example|placeholder)(?:_[a-z0-9]+)*\])\z/i;
+    }
+
     sub scan_line {
       my ($path, $number, $line, $follows_ip_label) = @_;
       chomp $line;
@@ -180,20 +210,24 @@ scan_sensitive_files() {
       for my $value ($line =~ /\bBearer\s+([A-Za-z0-9._~+\/=-]{16,})\b/ig) {
         next if $value =~ /\A(?:redacted|example|placeholder)\z/i;
         next if $value =~ /\A(?:(?:redacted|example|placeholder|your)[_-])?(?:(?:access|bearer)[_-]?token|api[_-]?key|token)(?:[_-]here)?\z/i;
+        next if $value =~ /\A(?:YOUR_(?:[A-Z][A-Z0-9]*_)+TOKEN|(?:[A-Z][A-Z0-9]*_)+API_KEY)\z/;
         push @hits, "bearer-token";
         last;
       }
 
-      for my $match ($line =~ /\b(?:pass(?:word)?|passwd|pwd|api[_-]?key|secret|token|client[_-]?secret|private[_-]?key|access[_-]?key)\b["'\'']?\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]&,]{8,})/ig) {
+      for my $match (assignment_values($line, $credential_assignment)) {
+        next if length($match) < 8 || is_wrapped_placeholder($match);
         my $value = lc $match;
         next if $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none|your[_-]?|dummy|sample|fake|test)/ || $value =~ /^\$/ || $value =~ /^(config|settings|options|opts|env|process\.env|os\.environ)\./ || $value =~ /^[a-z_][a-z0-9_.]*(token|secret|key|password)[a-z0-9_.]*$/;
         push @hits, "credential-assignment";
         last;
       }
 
-      if ($line =~ /\b(?:snmp[_-]?)?(?:community|community[_-]?string|rocommunity|rwcommunity)\b\s*[:=]\s*["'\''`]?([^"'\''`\s<>{}\[\]]{3,})/i) {
-        my $value = lc $1;
-        push @hits, "snmp-community" unless $value =~ /^(redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none)$/;
+      for my $match (assignment_values($line, $community_assignment)) {
+        next if $match !~ /\S/ || is_wrapped_placeholder($match);
+        next if $match =~ /\A(?:redacted|example|placeholder|changeme|change-me|xxx|xxxx|null|none)\z/i;
+        push @hits, "snmp-community";
+        last;
       }
 
       if ($line =~ /\b(?:customer|client|tenant|account|organization|org|community[ _-]?member)[ _-](?:name|id|identifier)\b\s*[:=]\s*["'\''`]?([^"'\''`<>\[\]{}][^"'\''`<>\[\]{}]{2,})/i) {

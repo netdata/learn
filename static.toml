@@ -1873,7 +1873,7 @@
 
 [[redirects]]
   from="/docs/agent/collectors/python.d.plugin/retroshare"
-  to="/docs/collecting-metrics/collectors/applications"
+  to="https://www.netdata.cloud/monitoring-101/retroshare-monitoring/"
 
 [[redirects]]
   from="/docs/agent/database/engine/metadata_log"

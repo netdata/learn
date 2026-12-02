@@ -54,6 +54,9 @@ Do not use this skill for:
     Trap Profile Format) whose GitHub source file still exists: ingest stops with "Static wildcard
     conflicts" before it changes the catalogue or `netlify.toml`. If the source file moved too,
     the catalogue entry no longer resolves, ingest succeeds, and the build verifier fails as below.
+    Ingest pairs moves by GitHub source, so it then generates no redirect for the page's previous
+    address under the new prefix either: add an exact rule for that address too, and check both the
+    historical and the previous address answer one 301 to the renamed page.
   - A pinned route the catalogue does not track (such as SNMP Traps Quick Start): ingest succeeds
     and the build verifier fails ("Historical ... route is not terminal").
   In both, add an exact rule from the old address to the renamed page above the section wildcard,
@@ -79,7 +82,9 @@ Do not use this skill for:
 - Target the page that covers the same subject today; when none does, the closest parent section.
   A 301 followed by a 200 does not prove the subject matches: read the old page (from git history)
   and the target before choosing. A removed collector whose module no longer exists goes to
-  the current collector category index for its subject (for example Hardware and Sensors,
+  a current Netdata guide on the same subject when one exists and is accurate (www.netdata.cloud
+  Monitoring 101, as for BIND and RetroShare; read it first, some still describe removed
+  collectors), else to the current collector category index for its subject (for example Hardware and Sensors,
   Applications), or `/docs/collecting-metrics` when no category fits; never to a sibling collector
   of the same plugin (SOW-0002: Zabbix). A removed shared component that upstream folded into one
   collector goes to that collector (SOW-0002: the scripts.d Scheduler to Nagios). A removed feature that a reference page still documents

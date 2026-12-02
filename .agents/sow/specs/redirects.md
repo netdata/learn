@@ -60,6 +60,10 @@ current page.
 - The ingest broken-link report (`ingest/learn_links.py`) accepts any link that matches a wildcard
   source without checking where it lands (by user decision, 2026-12-02, "1A"); the required
   same-site job follows the redirect and reports a missing page or fragment.
+- The graph verifier compares a source with rendered files and other rules in its encoded
+  spelling (`%C3%A9`), while the same-site job decodes it; a source that escapes a character in a
+  rendered path could shadow that page unnoticed. Current sources escape only spaces, and no
+  rendered path contains one.
 - A wildcard whose target is another host is not registered for shadowing checks, so an exact rule
   after it would be shadowed silently (pre-existing; every current wildcard targets a path).
 - The rendered-link gate compares a link to exact redirect sources as spelled, so a link that adds
