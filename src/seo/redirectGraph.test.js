@@ -286,6 +286,11 @@ describe('Netlify redirect graph gate', () => {
     expect(() => verifyRedirectGraph(options(filename))).toThrow(/Duplicate redirect identity \/test\/caf\u00e9/);
   });
 
+  it('reports an incomplete UTF-8 escape in a source with its line', async () => {
+    const filename = await mutatedNetlify((text) => appendRule(text, '/test/caf%C3', '/docs/getting-started'));
+    expect(() => verifyRedirectGraph(options(filename))).toThrow(/Malformed redirect source at line \d+/);
+  });
+
   it('rejects an encoded pattern character in a redirect source', async () => {
     const filename = await mutatedNetlify((text) => appendRule(text, '/test/%3Alegacy', '/docs/getting-started'));
     expect(() => verifyRedirectGraph(options(filename))).toThrow(/escapes a character that may appear raw/);

@@ -20,6 +20,10 @@ NETLIFY = """# section: static << START
 [[redirects]]
   from="/docs/relocated/*"
   to="/docs/:splat"
+
+[[redirects]]
+  from="/docs/retired/*"
+  to="/docs/no-longer-here"
 # section: static << END
 """
 
@@ -131,6 +135,19 @@ class LearnLinkTests(unittest.TestCase):
             [
                 ("https://learn.netdata.cloud/docs/relocated/target#renamed-heading", "missing anchor #renamed-heading"),
                 ("https://learn.netdata.cloud/docs/relocated/targte", "missing page"),
+            ],
+        )
+
+    def test_fixed_wildcard_destination_must_exist_and_escapes_decode_once(self):
+        broken = self.broken(
+            "[retired](https://learn.netdata.cloud/docs/retired/page) "
+            "[escaped](https://learn.netdata.cloud/docs/relocated/%2574arget)"
+        )
+        self.assertEqual(
+            [(item.url, item.reason) for item in broken],
+            [
+                ("https://learn.netdata.cloud/docs/relocated/%2574arget", "missing page"),
+                ("https://learn.netdata.cloud/docs/retired/page", "missing page"),
             ],
         )
 

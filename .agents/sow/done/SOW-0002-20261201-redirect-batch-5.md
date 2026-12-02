@@ -334,6 +334,11 @@ Reviewer findings:
     legacy `/docs/agent/netdata-cloud/*` exception.
   - Shared audit coverage: still awaiting the user's routing decision; this SOW cannot record a
     follow-up for it until then.
+- PR bots after the ninth round: the ingest report decodes a wildcard's captured remainder once
+  (a link escaping `%25` no longer lands on another page) and checks fixed wildcard destinations
+  too; the graph verifier compares sources decoded per segment, as the same-site checker does, and
+  reports an incomplete UTF-8 escape with its line; the spec states that `#top` falls back to the
+  page top only when no element has that id.
 - PR bots after the seventh round: a target starting with `/\` (which browsers read as
   protocol-relative) and any backslash in a target are now rejected, with tests; the encoded `*`
   source case is tested. A quoted password containing `,` or `&` in the shared audit: reported to

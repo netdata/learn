@@ -35,7 +35,8 @@ current page.
 - Rendered pages do not link to a redirect source, except to `/`, which the policy allows as a link
   target (`allowed_rendered_redirect_sources`).
 - A same-site link in the rendered site must reach a rendered page and fragment (or `#top`, which
-  browsers treat as the top of any page; a `:~:` text directive after the id is ignored) after
+  browsers treat as the top of a page that has no element with that id; a `:~:` text directive
+  after the id is ignored) after
   following redirects, within 10 hops; a redirect that leaves Learn ends the check (the hop that leaves
   counts toward the limit).
 

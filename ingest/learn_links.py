@@ -416,10 +416,13 @@ def find_broken_learn_links(
             match = pattern.match(target)
             if not match:
                 continue
-            if not template or not template.startswith("/") or ":splat" not in template:
+            if not template or not template.startswith("/"):
                 return True, None
+            # The link path is already decoded: decode only the template's own text, so an
+            # escape inside the captured remainder is not decoded twice.
             splat = match.groupdict().get("splat") or ""
-            route = normalize_route(template.split("#", 1)[0].replace(":splat", splat))
+            pieces = [unquote(piece) for piece in template.split("#", 1)[0].split(":splat")]
+            route = splat.join(pieces).rstrip("/") or "/"
             return known(route), route
         return False, None
 

@@ -152,9 +152,13 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
 
   for (const rule of rules) {
     validateSource(rule);
-    // Compare decoded spellings: the same-site checker decodes sources, so two spellings of one
-    // path would otherwise pass here as distinct rules.
-    const identity = normalizeRoute(decodeURI(rule.from));
+    // Compare decoded spellings segment by segment, as the same-site checker does.
+    let identity;
+    try {
+      identity = normalizeRoute(rule.from.split('/').map((segment) => decodeURIComponent(segment)).join('/'));
+    } catch {
+      throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
+    }
     const previous = identities.get(identity);
     if (previous) {
       const kind = normalizeRoute(previous.to) === normalizeRoute(rule.to) ? 'Duplicate' : 'Conflicting';
