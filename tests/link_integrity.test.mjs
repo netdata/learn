@@ -18,12 +18,14 @@ import {
   networkTargets,
   newlyIntroducedThirdParty,
   normalizeUrlPath,
+  parseRedirectRules,
   parseRedirectSources,
   probeTargets,
   probeUrl,
   redirectMatches,
   resolvePublicDestination,
   runWithLimits,
+  validateInventory,
   validatePolicy,
 } from '../scripts/link-integrity/check.mjs';
 
@@ -55,6 +57,7 @@ function inventory({siteOrigin = 'https://www.netdata.cloud', links = [], invali
     file_routes: ['/index.html'],
     html_pages: [{source_route: '/', routes: ['/', '/index.html'], fragments: ['home']}],
     redirect_sources: ['/old/*'],
+    redirect_rules: [{from: '/old/*', to: '/'}],
     links: links.map((url) => ({url, occurrences: 1, sources: ['/']})),
     invalid_links: invalid,
     unsupported_schemes: {},
@@ -111,7 +114,7 @@ test('inventories parsed links, canonical relative semantics, fragments, files, 
     'guide/index.html': '<link rel="canonical" href="https://www.netdata.cloud/guide/">' +
       '<h2 id="part">Part</h2><a name="legacy"></a><a href="../">Home</a>',
     'asset.pdf': 'fixture',
-  }, '[[redirects]]\nfrom = "/old/*"\nto = "/guide/:splat"\n');
+  }, '[[redirects]]\nfrom = "/old/*"\nto = "/guide/"\n');
   const result = await inventoryRenderedSite({
     buildDirectory: fixture.build,
     redirectsFilename: fixture.redirectsFilename,
@@ -120,6 +123,7 @@ test('inventories parsed links, canonical relative semantics, fragments, files, 
   assert.equal(result.html_files, 2);
   assert.ok(result.file_routes.includes('/asset.pdf'));
   assert.deepEqual(result.redirect_sources, ['/old/*']);
+  assert.deepEqual(result.redirect_rules, [{from: '/old/*', to: '/guide/'}]);
   assert.deepEqual(result.html_pages.find((page) => page.source_route === '/guide/').fragments, ['legacy', 'part']);
   assert.ok(result.links.some((link) => link.url === 'https://www.netdata.cloud/guide/#part'));
   assert.deepEqual(result.unsupported_schemes, {'mailto:': 1});
@@ -169,6 +173,167 @@ test('same-site validation rejects non-default ports and ambiguous rendered alia
   assert.throws(() => checkSameSite(ambiguous), /owned by both/);
 });
 
+test('follows same-site redirects to the rendered destination and its fragment', () => {
+  const subject = inventory({
+    links: [
+      'https://www.netdata.cloud/moved/page',
+      'https://www.netdata.cloud/moved/missing',
+      'https://www.netdata.cloud/exact#home',
+      'https://www.netdata.cloud/exact#absent',
+      'https://www.netdata.cloud/exact#Top',
+      'https://www.netdata.cloud/exact#home:~:text=Home',
+      'https://www.netdata.cloud/exact#absent:~:text=Home',
+      'https://www.netdata.cloud/exact#%3A~%3Atext%3Dmissing',
+      'https://www.netdata.cloud/two-hops',
+      'https://www.netdata.cloud/loop-a',
+      'https://www.netdata.cloud/away/x',
+    ],
+  });
+  subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});
+  subject.redirect_rules = [
+    {from: '/moved/*', to: '/new/:splat'},
+    {from: '/exact', to: '/'},
+    {from: '/two-hops', to: '/exact'},
+    {from: '/loop-a', to: '/loop-b'},
+    {from: '/loop-b', to: '/loop-a'},
+    {from: '/away/*', to: 'https://example.com/:splat'},
+  ];
+  subject.redirect_sources = [...new Set(subject.redirect_rules.map((rule) => rule.from))].sort();
+  const result = checkSameSite(subject);
+  assert.equal(result.checked, 11);
+  assert.deepEqual(result.findings.map((item) => [item.kind, item.pathname, item.resolved_path ?? null]), [
+    ['missing-path', '/moved/missing', '/new/missing'],
+    ['missing-fragment', '/exact', '/'],
+    ['missing-fragment', '/exact', '/'],
+    ['missing-fragment', '/exact', '/'],
+    ['invalid-target', '/loop-a', '/loop-a'],
+  ]);
+});
+
+test('applies the first matching redirect rule, as Netlify does', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/section/child']});
+  subject.redirect_rules = [
+    {from: '/section/child', to: '/missing'},
+    {from: '/section/*', to: '/'},
+  ];
+  assert.deepEqual(checkSameSite(subject).findings.map((item) => item.resolved_path), ['/missing']);
+});
+
+test('matches exact redirect rules with or without a trailing slash, as Netlify does', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/old-page/',
+    'https://www.netdata.cloud/other-page',
+  ]});
+  subject.redirect_rules = [
+    {from: '/old-page', to: '/'},
+    {from: '/other-page/', to: '/'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 2, findings: []});
+});
+
+test('matches parameter rules with or without a trailing slash and resolves dot segments', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/files/report',
+    'https://www.netdata.cloud/files/report/',
+    'https://www.netdata.cloud/dotted',
+  ]});
+  subject.redirect_rules = [
+    {from: '/files/:name', to: '/'},
+    {from: '/dotted', to: '/new/../'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
+});
+
+test('treats a protocol-relative destination as its host and a named splat as a parameter', () => {
+  const subject = inventory({links: [
+    'https://www.netdata.cloud/away',
+    'https://www.netdata.cloud/local',
+    'https://www.netdata.cloud/files/report/',
+  ]});
+  subject.redirect_rules = [
+    {from: '/away', to: '//example.com/guide/'},
+    {from: '/local', to: '//www.netdata.cloud/'},
+    {from: '/files/:splat', to: '/'},
+  ];
+  assert.deepEqual(checkSameSite(subject), {checked: 3, findings: []});
+});
+
+test('removes dot segments after substituting captures', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/old/a/b']});
+  subject.html_pages.push({source_route: '/guide/a/summary', routes: ['/guide/a/summary'], fragments: []});
+  subject.redirect_rules = [{from: '/old/*', to: '/guide/:splat/../summary'}];
+  assert.deepEqual(checkSameSite(subject), {checked: 1, findings: []});
+});
+
+test('reports a same-host redirect destination on a non-default port', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/ported']});
+  subject.redirect_rules = [{from: '/ported', to: 'https://www.netdata.cloud:8443/'}];
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].kind, 'invalid-target');
+  assert.match(findings[0].error, /non-default port 8443/);
+});
+
+test('treats a root-dotted Learn host in a redirect destination as same-site', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/dotted']});
+  subject.redirect_rules = [{from: '/dotted', to: 'https://www.netdata.cloud./no-such-page'}];
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].target, 'https://www.netdata.cloud/dotted');
+});
+
+test('rejects a redirect source that encodes a pattern character', () => {
+  assert.throws(() => parseRedirectRules('[[redirects]]\n  from="/docs/example/%2Alegacy"\n  to="/docs/x"\n', 'https://learn.netdata.cloud'),
+    /encodes a pattern character/);
+  assert.throws(() => parseRedirectRules('[[redirects]]\n  from="/docs/example/%3Alegacy"\n  to="/docs/x"\n', 'https://learn.netdata.cloud'),
+    /encodes a pattern character/);
+});
+
+test('judges a redirect port against the destination scheme', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/plain', 'https://www.netdata.cloud/odd']});
+  subject.redirect_rules = [
+    {from: '/plain', to: 'http://www.netdata.cloud:80/'},
+    {from: '/odd', to: 'http://www.netdata.cloud:443/'},
+  ];
+  const {checked, findings} = checkSameSite(subject);
+  assert.equal(checked, 2);
+  assert.deepEqual(findings.map((finding) => [finding.target, /non-default port 443/.test(finding.error)]),
+    [['https://www.netdata.cloud/odd', true]]);
+});
+
+test('counts the hop that leaves the site toward the redirect limit', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/hop/0']});
+  subject.redirect_rules = Array.from({length: 10}, (_, index) => ({from: `/hop/${index}`, to: `/hop/${index + 1}`}));
+  subject.redirect_rules.push({from: '/hop/10', to: 'https://example.com/'});
+  const {findings} = checkSameSite(subject);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].error, /more than 10 hops/);
+});
+
+test('keeps encoded reserved characters in a wildcard capture as path data', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/moved/page%3Ftypo']});
+  subject.html_pages.push({source_route: '/new/page', routes: ['/new/page'], fragments: []});
+  subject.redirect_rules = [{from: '/moved/*', to: '/new/:splat'}];
+  assert.deepEqual(checkSameSite(subject).findings.map((item) => [item.kind, item.resolved_path]), [
+    ['missing-path', '/new/page?typo'],
+  ]);
+});
+
+test('uses the destination fragment of a redirect rule when it has one', () => {
+  const subject = inventory({links: ['https://www.netdata.cloud/anchor-move']});
+  subject.redirect_rules = [{from: '/anchor-move', to: '/#absent'}];
+  assert.deepEqual(checkSameSite(subject).findings.map((item) => [item.kind, item.fragment]), [
+    ['missing-fragment', 'absent'],
+  ]);
+});
+
+test('advisory consumers accept inventories without redirect rules; the same-site check does not', () => {
+  const legacy = inventory();
+  delete legacy.redirect_rules;
+  assert.doesNotThrow(() => validateInventory(legacy));
+  assert.throws(() => checkSameSite(legacy), /redirect_rules/);
+});
+
 test('accepts browser text directives without weakening ordinary fragment checks', () => {
   const subject = inventory({links: ['https://www.netdata.cloud/#:~:text=Home']});
   assert.deepEqual(checkSameSite(subject), {checked: 1, findings: []});
@@ -191,6 +356,7 @@ test('parses same-host absolute redirect sources and matches bounded parameters'
   assert.equal(redirectMatches('/files/report/value', sources), true);
   assert.equal(redirectMatches('/files//value', sources), false);
   assert.equal(redirectMatches('/unrelated', sources), false);
+  assert.equal(redirectMatches('/files/report/', ['/files/report']), true);
 });
 
 test('classifies exact Netdata hosts without substring ownership mistakes', () => {
@@ -201,6 +367,7 @@ test('classifies exact Netdata hosts without substring ownership mistakes', () =
     'https://learn.netdata.cloud/docs/a',
     'https://example.com/a',
     'https://www.netdata.cloud/internal',
+    'https://www.netdata.cloud./internal',
   ]});
   assert.deepEqual(networkTargets(subject, policy(), 'cross-site').map((item) => item.url), [
     'https://learn.netdata.cloud/docs/a',

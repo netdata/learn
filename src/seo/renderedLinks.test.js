@@ -89,8 +89,11 @@ describe('rendered redirect-source link verifier', () => {
     expect([...redirectSourceRules(netlifyToml).terminalWildcards].sort()).toEqual([
       '/docs/agent/netdata-cloud/',
       '/docs/alerts-&amp;-notifications/',
+      '/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&amp;-authorization-integrations/',
       '/docs/netdata-cloud/authentication-&amp;-authorization/',
+      '/docs/netdata-cloud/authentication-&amp;-authorization/cloud-authentication-&amp;-authorization-integrations/',
       '/docs/network-flows/',
+      '/docs/snmp-traps/',
     ]);
   });
 

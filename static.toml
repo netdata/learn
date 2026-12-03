@@ -1078,6 +1078,10 @@
   to="/docs/network-performance-monitoring/snmp-traps"
 
 [[redirects]]
+  from="/docs/snmp-traps/*"
+  to="/docs/network-performance-monitoring/snmp-traps/:splat"
+
+[[redirects]]
   from="/docs/top-monitoring-netdata-functions"
   to="/docs/live-view"
 
@@ -1321,6 +1325,12 @@
   from="/docs/alerts-&amp;-notifications"
   to="/docs/alerts-&-notifications"
 
+# Exact exception ahead of the escaped wildcard below, so this former page reaches its reference
+# in one hop instead of passing through the decoded alias (2026-12-01).
+[[redirects]]
+  from="/docs/alerts-&amp;-notifications/notifications/agent-alert-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
+
 [[redirects]]
   from="/docs/alerts-&amp;-notifications/*"
   to="/docs/alerts-&-notifications/:splat"
@@ -1340,6 +1350,22 @@
 [[redirects]]
   from="/docs/netdata-cloud/authentication-&amp;-authorization"
   to="/docs/netdata-cloud/authentication-&-authorization"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-&amp;-authorization/cloud-authentication-&amp;-authorization-integrations"
+  to="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&-authorization-integrations"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-&amp;-authorization/cloud-authentication-&amp;-authorization-integrations/*"
+  to="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&-authorization-integrations/:splat"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&amp;-authorization-integrations"
+  to="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&-authorization-integrations"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&amp;-authorization-integrations/*"
+  to="/docs/netdata-cloud/authentication-&-authorization/cloud-authentication-&-authorization-integrations/:splat"
 
 [[redirects]]
   from="/docs/netdata-cloud/authentication-&amp;-authorization/*"
@@ -1733,4 +1759,1540 @@
 [[redirects]]
   from="/streaming"
   to="/docs/netdata-parents"
+
+# Broken backlinks, fifth batch (2026-12-01): dead URLs that hold a live backlink, sent to the page
+# that covers the subject today or, when none does, to the closest parent section.
+
+[[redirects]]
+  from="/contribute/license"
+  to="/docs/developer-and-contributor-corner/contributing"
+
+[[redirects]]
+  from="/docs/%20collecting-metrics/docker-containers"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/docker-containers"
+
+[[redirects]]
+  from="/docs/%20collecting-metrics/monitoring-virtual-machines-and-containers/proxmox-ve"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/proxmox-ve"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/pkg/matcher"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/ml-powered-anomaly-detection"
+  to="/docs/netdata-ai/anomaly-detection"
+
+[[redirects]]
+  from="/docs/agent/step-by-step/step-04"
+  to="/docs/netdata-agent/configuration"
+
+[[redirects]]
+  from="/docs/collecting"
+  to="/docs/collecting-metrics"
+
+[[redirects]]
+  from="/docs/collecting-metrics/virtual-machines-and-hypervisors/proxmox-ve"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/proxmox-ve"
+
+[[redirects]]
+  from="/docs/netdata-agent/configuration/find-anything-about-your-infrastructure/service-discovery"
+  to="/docs/collecting-metrics/service-discovery"
+
+# Former Learn pages (2026-12-01): pages that once existed at these paths and that AI assistants and
+# crawlers keep requesting, sent to the page that covers the subject today or, when none does, to the
+# closest parent section.
+
+[[redirects]]
+  from="/docs/agent/backends/aws_kinesis"
+  to="/docs/exporting-metrics/connectors/aws-kinesis"
+
+[[redirects]]
+  from="/docs/agent/backends/mongodb"
+  to="/docs/exporting-metrics/connectors/mongodb"
+
+[[redirects]]
+  from="/docs/agent/backends/timescale"
+  to="/docs/exporting-metrics/connectors/timescaledb"
+
+[[redirects]]
+  from="/docs/agent/collectors/charts.d.plugin/example"
+  to="/docs/developer-and-contributor-corner/external-plugins/charts.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/collectors/checks.plugin"
+  to="/docs/netdata-agent/configuration/daemon"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/agent"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/modules/example"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin/how-to-write-a-netdata-collector-in-go"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/pkg"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/pkg/iprange"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/collectors/go.d.plugin/pkg/stm"
+  to="/docs/developer-and-contributor-corner/external-plugins/go.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/collectors/node.d.plugin/fronius"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors"
+
+[[redirects]]
+  from="/docs/agent/collectors/node.d.plugin/named"
+  to="https://www.netdata.cloud/monitoring-101/bind9-monitoring/"
+
+[[redirects]]
+  from="/docs/agent/collectors/node.d.plugin/sma_webbox"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/sma-inverters"
+
+[[redirects]]
+  from="/docs/agent/collectors/node.d.plugin/stiebeleltron"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors"
+
+[[redirects]]
+  from="/docs/agent/collectors/python.d.plugin/logind"
+  to="/docs/collecting-metrics/collectors/operating-systems/systemd-logind-users"
+
+[[redirects]]
+  from="/docs/agent/collectors/python.d.plugin/nginx_plus"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/nginx-plus"
+
+[[redirects]]
+  from="/docs/agent/collectors/python.d.plugin/ovpn_status_log"
+  to="/docs/collecting-metrics/collectors/networking/openvpn-status-log"
+
+[[redirects]]
+  from="/docs/agent/collectors/python.d.plugin/retroshare"
+  to="https://www.netdata.cloud/monitoring-101/retroshare-monitoring/"
+
+[[redirects]]
+  from="/docs/agent/database/engine/metadata_log"
+  to="/docs/developer-and-contributor-corner/database-engine"
+
+[[redirects]]
+  from="/docs/agent/parser"
+  to="/docs/developer-and-contributor-corner/external-plugins"
+
+[[redirects]]
+  from="/docs/agent/spawn"
+  to="/docs/developer-and-contributor-corner/libnetdata"
+
+[[redirects]]
+  from="/docs/agent/tests"
+  to="/docs/developer-and-contributor-corner"
+
+[[redirects]]
+  from="/docs/agent/tests/ebpf"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/ebpf-sync"
+
+[[redirects]]
+  from="/docs/agent/web/gui/dashboard"
+  to="/docs/dashboards-and-charts"
+
+[[redirects]]
+  from="/docs/alerts-&-notifications/notifications/agent-alert-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
+
+[[redirects]]
+  from="/docs/alerts-and-notifications/alert-configuration-reference"
+  to="/docs/alerts-&-notifications/alert-configuration-reference"
+
+[[redirects]]
+  from="/docs/alerts-and-notifications/notifications/agent-dispatched-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications"
+
+[[redirects]]
+  from="/docs/alerts-and-notifications/notifications/agent-dispatched-notifications/email"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/email"
+
+[[redirects]]
+  from="/docs/alerts-and-notifications/notifications/agent-dispatched-notifications/telegram"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/telegram"
+
+[[redirects]]
+  from="/docs/alerts-and-notifications/notifications/centralized-cloud-notifications"
+  to="/docs/alerts-&-notifications/notifications/centralized-cloud-notifications"
+
+[[redirects]]
+  from="/docs/collecting-metrics/OpenTelemetry/OpenTelemetry-Metrics"
+  to="/docs/opentelemetry/opentelemetry-plugin-reference"
+
+[[redirects]]
+  from="/docs/collecting-metrics/apm/audisto"
+  to="/docs/collecting-metrics/collectors/applications/prometheus-endpoint"
+
+[[redirects]]
+  from="/docs/collecting-metrics/applications/nagios"
+  to="/docs/collecting-metrics/collectors/synthetic-testing/nagios-plugins-and-custom-scripts"
+
+[[redirects]]
+  from="/docs/collecting-metrics/applications/scripts.d-scheduler"
+  to="/docs/collecting-metrics/collectors/synthetic-testing/nagios-plugins-and-custom-scripts"
+
+[[redirects]]
+  from="/docs/collecting-metrics/applications/zabbix-preprocessing"
+  to="/docs/collecting-metrics/collectors/applications"
+
+[[redirects]]
+  from="/docs/collecting-metrics/blockchain-servers/energi-core-wallet"
+  to="/docs/collecting-metrics"
+
+[[redirects]]
+  from="/docs/collecting-metrics/cloud-and-devops"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops"
+
+[[redirects]]
+  from="/docs/collecting-metrics/collectors/cloud-and-devops/cloudwatch"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/amazon-cloudwatch"
+
+[[redirects]]
+  from="/docs/collecting-metrics/collectors/networking/ebpf-socket"
+  to="/docs/collecting-metrics/collectors/operating-systems/ebpf-socket"
+
+[[redirects]]
+  from="/docs/collecting-metrics/containers-and-vms/libvirt-containers"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/libvirt-vms-and-containers"
+
+[[redirects]]
+  from="/docs/collecting-metrics/databases/ms-sql-server"
+  to="/docs/collecting-metrics/collectors/databases/microsoft-sql-server"
+
+[[redirects]]
+  from="/docs/collecting-metrics/distributed-computing-systems/boinc"
+  to="/docs/collecting-metrics/collectors/applications/boinc"
+
+[[redirects]]
+  from="/docs/collecting-metrics/ftp-servers"
+  to="/docs/collecting-metrics/collectors/applications/proftpd"
+
+[[redirects]]
+  from="/docs/collecting-metrics/hardware-and-sensors/amd-cpu-&amp;-gpu"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/amd-cpu-&-gpu"
+
+[[redirects]]
+  from="/docs/collecting-metrics/hardware-devices-and-sensors/amd-cpu-&amp;-gpu"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/amd-cpu-&-gpu"
+
+[[redirects]]
+  from="/docs/collecting-metrics/hardware-devices-and-sensors/linux-sensors-sysfs"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/linux-hardware-sensors-libsensors"
+
+[[redirects]]
+  from="/docs/collecting-metrics/linux-systems/cpu"
+  to="/docs/collecting-metrics/collectors/operating-systems"
+
+[[redirects]]
+  from="/docs/collecting-metrics/linux-systems/filesystem/zfs"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/zfs"
+
+[[redirects]]
+  from="/docs/collecting-metrics/linux-systems/ipc"
+  to="/docs/collecting-metrics/collectors/operating-systems/inter-process-communication"
+
+[[redirects]]
+  from="/docs/collecting-metrics/linux-systems/pressure"
+  to="/docs/collecting-metrics/collectors/operating-systems/pressure-stall-information"
+
+[[redirects]]
+  from="/docs/collecting-metrics/networking-stack-and-network-interfaces/andrews-&amp;-arnold-line-status"
+  to="/docs/collecting-metrics/collectors/applications/prometheus-endpoint"
+
+[[redirects]]
+  from="/docs/collecting-metrics/provisioning-systems"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops"
+
+[[redirects]]
+  from="/docs/collecting-metrics/storage-and-filesystems"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems"
+
+[[redirects]]
+  from="/docs/collecting-metrics/synthetic-testing"
+  to="/docs/collecting-metrics/collectors/synthetic-testing"
+
+[[redirects]]
+  from="/docs/collecting-metrics/telephony-servers"
+  to="/docs/collecting-metrics/collectors/applications"
+
+[[redirects]]
+  from="/docs/collecting-metrics/vpns/speedify-cli"
+  to="/docs/collecting-metrics/collectors/applications/prometheus-endpoint"
+
+[[redirects]]
+  from="/docs/collecting-metrics/windows-systems/hyperv"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/hyper-v"
+
+[[redirects]]
+  from="/docs/logs/systemd-journal-logs/journal-viewer-plugin"
+  to="/docs/logs-management/systemd-journal-logs/systemd-journal-plugin-reference"
+
+[[redirects]]
+  from="/docs/machine-learning-and-anomaly-detection/anomaly-advisor"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
+
+[[redirects]]
+  from="/docs/netdata-agent/sizing-netdata-agents/disk-requirements-and-retention"
+  to="/docs/netdata-agent/resource-utilization/disk-&-retention"
+
+[[redirects]]
+  from="/docs/netdata-agent/versions-and-platforms"
+  to="/docs/netdata-agent/versions-&-platforms"
+
+[[redirects]]
+  from="/docs/netdata-ai/anomaly-detection/ml-anomaly-detection"
+  to="/docs/netdata-ai/anomaly-detection"
+
+[[redirects]]
+  from="/docs/netdata-ai/mcp/mcp-clients/netdata-web-client"
+  to="/docs/netdata-ai/mcp/supported-ai-clients"
+
+[[redirects]]
+  from="/docs/netdata-ai/troubleshooting/troubleshoot-button"
+  to="/docs/netdata-ai/investigations/custom-investigations"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-and-authorization/api-tokens"
+  to="/docs/netdata-cloud/authentication-&-authorization/api-tokens"
+
+[[redirects]]
+  from="/docs/netdata-cloud/authentication-and-authorization/role-based-access-model"
+  to="/docs/netdata-cloud/authentication-&-authorization/role-based-access-model"
+
+[[redirects]]
+  from="/docs/netdata-cloud/versions"
+  to="/docs/netdata-cloud"
+
+[[redirects]]
+  from="/docs/netdata-cloud/view-plan-and-billing"
+  to="/docs/netdata-cloud/netdata-plans-&-billing"
+
+# Agent-prefixed paths (2026-12-01): requested /docs/agent/<path> addresses whose /docs/<path> page
+# exists. Exact rules, not a wildcard, so unknown /docs/agent/ paths stay on the 404 page.
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications"
+  to="/docs/alerts-&-notifications"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/alert-configuration-ordering"
+  to="/docs/alerts-&-notifications/alert-configuration-ordering"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/alert-configuration-reference"
+  to="/docs/alerts-&-notifications/alert-configuration-reference"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/health-api-calls"
+  to="/docs/alerts-&-notifications/health-api-calls"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/agent-notifications-reference"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/alerta"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/alerta"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/aws-sns"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/aws-sns"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/custom"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/custom"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/email"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/email"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/gotify"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/gotify"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/kavenegar"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/kavenegar"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/matrix"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/matrix"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/microsoft-teams"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/microsoft-teams"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/pagerduty"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/pagerduty"
+
+[[redirects]]
+  from="/docs/agent/alerts-&-notifications/notifications/agent-dispatched-notifications/prowl"
+  to="/docs/alerts-&-notifications/notifications/agent-dispatched-notifications/prowl"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics"
+  to="/docs/collecting-metrics"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/aws-cloudwatch-profile-format"
+  to="/docs/collecting-metrics/aws-cloudwatch-profile-format"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/ceph"
+  to="/docs/collecting-metrics/ceph"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/chart-template-format"
+  to="/docs/collecting-metrics/chart-template-format"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/celery"
+  to="/docs/collecting-metrics/collectors/applications/celery"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/crowdsec"
+  to="/docs/collecting-metrics/collectors/applications/crowdsec"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/cryptowatch"
+  to="/docs/collecting-metrics/collectors/applications/cryptowatch"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/discourse"
+  to="/docs/collecting-metrics/collectors/applications/discourse"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/go-applications-expvar"
+  to="/docs/collecting-metrics/collectors/applications/go-applications-expvar"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/ibm-mq"
+  to="/docs/collecting-metrics/collectors/applications/ibm-mq"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/jmx"
+  to="/docs/collecting-metrics/collectors/applications/jmx"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/lynis-audit-reports"
+  to="/docs/collecting-metrics/collectors/applications/lynis-audit-reports"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/obs-studio"
+  to="/docs/collecting-metrics/collectors/applications/obs-studio"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/steam"
+  to="/docs/collecting-metrics/collectors/applications/steam"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/tankerkoenig-api"
+  to="/docs/collecting-metrics/collectors/applications/tankerkoenig-api"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/applications/vscode"
+  to="/docs/collecting-metrics/collectors/applications/vscode"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-cache-for-redis"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-cache-for-redis"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-data-factory"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-data-factory"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-event-hubs-namespace"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-event-hubs-namespace"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-functions"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-functions"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-monitor"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-monitor"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/azure-vpn-gateway"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/azure-vpn-gateway"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/cloud-and-devops/linode"
+  to="/docs/collecting-metrics/collectors/cloud-and-devops/linode"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/cilium-agent"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/cilium-agent"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/containers"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/containers"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/docker"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/docker"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/docker-containers"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/docker-containers"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/mesos"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/mesos"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/vcenter-server-appliance"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/vcenter-server-appliance"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/containers-and-vms/xen-xcp-ng"
+  to="/docs/collecting-metrics/collectors/containers-and-vms/xen-xcp-ng"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/aws-rds"
+  to="/docs/collecting-metrics/collectors/databases/aws-rds"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/cockroachdb"
+  to="/docs/collecting-metrics/collectors/databases/cockroachdb"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/ibm-db2"
+  to="/docs/collecting-metrics/collectors/databases/ibm-db2"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/memcached"
+  to="/docs/collecting-metrics/collectors/databases/memcached"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/mosquitto"
+  to="/docs/collecting-metrics/collectors/databases/mosquitto"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/nats"
+  to="/docs/collecting-metrics/collectors/databases/nats"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/pandas"
+  to="/docs/collecting-metrics/collectors/databases/pandas"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/pgbackrest"
+  to="/docs/collecting-metrics/collectors/databases/pgbackrest"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/pika"
+  to="/docs/collecting-metrics/collectors/databases/pika"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/scylladb"
+  to="/docs/collecting-metrics/collectors/databases/scylladb"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/databases/vernemq"
+  to="/docs/collecting-metrics/collectors/databases/vernemq"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/apc-ups"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/apc-ups"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/elgato-key-light-devices."
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/elgato-key-light-devices."
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/ibm-cryptoexpress-cex-cards"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/ibm-cryptoexpress-cex-cards"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/jarvis-standing-desk"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/jarvis-standing-desk"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/nvidia-data-center-gpu-manager-dcgm"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/nvidia-data-center-gpu-manager-dcgm"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/personal-weather-station"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/personal-weather-station"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/philips-hue"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/philips-hue"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/radio-thermostat"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/radio-thermostat"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/salicru-eqx-inverter"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/salicru-eqx-inverter"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/smart-meters-sml"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/smart-meters-sml"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/hardware-and-sensors/xiaomi-mi-flora"
+  to="/docs/collecting-metrics/collectors/hardware-and-sensors/xiaomi-mi-flora"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/conntrack"
+  to="/docs/collecting-metrics/collectors/networking/conntrack"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/net.inet.tcp.states"
+  to="/docs/collecting-metrics/collectors/networking/net.inet.tcp.states"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/network-connections"
+  to="/docs/collecting-metrics/collectors/networking/network-connections"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/open-vswitch"
+  to="/docs/collecting-metrics/collectors/networking/open-vswitch"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/optical-modules"
+  to="/docs/collecting-metrics/collectors/networking/optical-modules"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/powerdns-recursor"
+  to="/docs/collecting-metrics/collectors/networking/powerdns-recursor"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/ripe-atlas"
+  to="/docs/collecting-metrics/collectors/networking/ripe-atlas"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/socket-statistics"
+  to="/docs/collecting-metrics/collectors/networking/socket-statistics"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/networking/tc-qos-classes"
+  to="/docs/collecting-metrics/collectors/networking/tc-qos-classes"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/applications"
+  to="/docs/collecting-metrics/collectors/operating-systems/applications"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/ebpf-dcstat"
+  to="/docs/collecting-metrics/collectors/operating-systems/ebpf-dcstat"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/ebpf-shm"
+  to="/docs/collecting-metrics/collectors/operating-systems/ebpf-shm"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/entropy"
+  to="/docs/collecting-metrics/collectors/operating-systems/entropy"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/linux-kernel-slab-allocator-statistics"
+  to="/docs/collecting-metrics/collectors/operating-systems/linux-kernel-slab-allocator-statistics"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/non-uniform-memory-access"
+  to="/docs/collecting-metrics/collectors/operating-systems/non-uniform-memory-access"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/processor"
+  to="/docs/collecting-metrics/collectors/operating-systems/processor"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/systemd-units"
+  to="/docs/collecting-metrics/collectors/operating-systems/systemd-units"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/terminal-services-sessions"
+  to="/docs/collecting-metrics/collectors/operating-systems/terminal-services-sessions"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/uptime"
+  to="/docs/collecting-metrics/collectors/operating-systems/uptime"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/operating-systems/windows-services-windows-plugin"
+  to="/docs/collecting-metrics/collectors/operating-systems/windows-services-windows-plugin"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/bcache"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/bcache"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/btrfs"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/btrfs"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/dell-powervault-me4-me5"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/dell-powervault-me4-me5"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/disk-space"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/disk-space"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/disk-statistics"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/disk-statistics"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/dmcache-devices"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/dmcache-devices"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/ebpf-filesystem"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/ebpf-filesystem"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/ebpf-sync"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/ebpf-sync"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/ebpf-vfs"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/ebpf-vfs"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/storage-and-filesystems/nvme-devices"
+  to="/docs/collecting-metrics/collectors/storage-and-filesystems/nvme-devices"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/synthetic-testing"
+  to="/docs/collecting-metrics/collectors/synthetic-testing"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/synthetic-testing/http-endpoints"
+  to="/docs/collecting-metrics/collectors/synthetic-testing/http-endpoints"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/synthetic-testing/ioping"
+  to="/docs/collecting-metrics/collectors/synthetic-testing/ioping"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/apicast"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/apicast"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/haproxy-prometheus"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/haproxy-prometheus"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/iis"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/iis"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/lighttpd"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/lighttpd"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/nginx-unit"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/nginx-unit"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/nginx-vts"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/nginx-vts"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/php-fpm"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/php-fpm"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/squid-log-files"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/squid-log-files"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/tengine"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/tengine"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/tomcat"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/tomcat"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/varnish"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/varnish"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/collectors/web-servers-and-proxies/web-server-log-files"
+  to="/docs/collecting-metrics/collectors/web-servers-and-proxies/web-server-log-files"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/prometheus-metric-relabeling"
+  to="/docs/collecting-metrics/prometheus-metric-relabeling"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/prometheus-profile-format"
+  to="/docs/collecting-metrics/prometheus-profile-format"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/secrets-management"
+  to="/docs/collecting-metrics/secrets-management"
+
+[[redirects]]
+  from="/docs/agent/collecting-metrics/statsd"
+  to="/docs/collecting-metrics/statsd"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts"
+  to="/docs/dashboards-and-charts"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/nidl-framework"
+  to="/docs/dashboards-and-charts/nidl-framework"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs"
+  to="/docs/dashboards-and-charts/tabs"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs/dashboards"
+  to="/docs/dashboards-and-charts/tabs/dashboards"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs/events"
+  to="/docs/dashboards-and-charts/tabs/events"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs/live"
+  to="/docs/dashboards-and-charts/tabs/live"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs/metrics"
+  to="/docs/dashboards-and-charts/tabs/metrics"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/tabs/nodes"
+  to="/docs/dashboards-and-charts/tabs/nodes"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/theme"
+  to="/docs/dashboards-and-charts/theme"
+
+[[redirects]]
+  from="/docs/agent/dashboards-and-charts/time-controls"
+  to="/docs/dashboards-and-charts/time-controls"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner"
+  to="/docs/developer-and-contributor-corner"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/community-code-of-conduct"
+  to="/docs/developer-and-contributor-corner/community-code-of-conduct"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/contributing"
+  to="/docs/developer-and-contributor-corner/contributing"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/database-engine"
+  to="/docs/developer-and-contributor-corner/database-engine"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/external-plugins"
+  to="/docs/developer-and-contributor-corner/external-plugins"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/external-plugins/profile.plugin"
+  to="/docs/developer-and-contributor-corner/external-plugins/profile.plugin"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/external-plugins/python.d.plugin"
+  to="/docs/developer-and-contributor-corner/external-plugins/python.d.plugin"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/glossary"
+  to="/docs/developer-and-contributor-corner/glossary"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/health-command-api-tester"
+  to="/docs/developer-and-contributor-corner/health-command-api-tester"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/install-the-netdata-agent-from-a-git-checkout"
+  to="/docs/developer-and-contributor-corner/install-the-netdata-agent-from-a-git-checkout"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/libnetdata"
+  to="/docs/developer-and-contributor-corner/libnetdata"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/libnetdata/circular-buffer"
+  to="/docs/developer-and-contributor-corner/libnetdata/circular-buffer"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/libnetdata/simple-patterns"
+  to="/docs/developer-and-contributor-corner/libnetdata/simple-patterns"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/monitor-unbound-dns-servers-with-netdata"
+  to="/docs/developer-and-contributor-corner/monitor-unbound-dns-servers-with-netdata"
+
+[[redirects]]
+  from="/docs/agent/developer-and-contributor-corner/rest-api"
+  to="/docs/developer-and-contributor-corner/rest-api"
+
+[[redirects]]
+  from="/docs/agent/edge-device-monitoring"
+  to="/docs/edge-device-monitoring"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics"
+  to="/docs/exporting-metrics"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/connectors"
+  to="/docs/exporting-metrics/connectors"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/connectors/aws-kinesis"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/connectors/graphite"
+  to="/docs/exporting-metrics/connectors/graphite"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/connectors/mongodb"
+  to="/docs/exporting-metrics/connectors/mongodb"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/connectors/prometheus-remote-write"
+  to="/docs/exporting-metrics/connectors/prometheus-remote-write"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/enable-an-exporting-connector"
+  to="/docs/exporting-metrics/enable-an-exporting-connector"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/exporting-reference"
+  to="/docs/exporting-metrics/exporting-reference"
+
+[[redirects]]
+  from="/docs/agent/exporting-metrics/prometheus"
+  to="/docs/exporting-metrics/prometheus"
+
+[[redirects]]
+  from="/docs/agent/live-demo"
+  to="/docs/live-demo"
+
+[[redirects]]
+  from="/docs/agent/live-view"
+  to="/docs/live-view"
+
+[[redirects]]
+  from="/docs/agent/logs-management"
+  to="/docs/logs-management"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent"
+  to="/docs/netdata-agent"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/agent-cli"
+  to="/docs/netdata-agent/agent-cli"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/anonymous-telemetry-events"
+  to="/docs/netdata-agent/anonymous-telemetry-events"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration"
+  to="/docs/netdata-agent/configuration"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/daemon"
+  to="/docs/netdata-agent/configuration/daemon"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/dynamic-configuration-manager"
+  to="/docs/netdata-agent/configuration/dynamic-configuration-manager"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/organize-systems-metrics-and-alerts"
+  to="/docs/netdata-agent/configuration/organize-systems-metrics-and-alerts"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/registry"
+  to="/docs/netdata-agent/configuration/registry"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/securing-agents/running-the-agent-behind-a-reverse-proxy/haproxy"
+  to="/docs/netdata-agent/configuration/securing-agents/running-the-agent-behind-a-reverse-proxy/haproxy"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/securing-agents/running-the-agent-behind-a-reverse-proxy/nginx"
+  to="/docs/netdata-agent/configuration/securing-agents/running-the-agent-behind-a-reverse-proxy/nginx"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/configuration/securing-agents/web-server-reference"
+  to="/docs/netdata-agent/configuration/securing-agents/web-server-reference"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/daemon"
+  to="/docs/netdata-agent/daemon"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation"
+  to="/docs/netdata-agent/installation"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/ansible"
+  to="/docs/netdata-agent/installation/ansible"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/azure"
+  to="/docs/netdata-agent/installation/azure"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/docker"
+  to="/docs/netdata-agent/installation/docker"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/freebsd"
+  to="/docs/netdata-agent/installation/freebsd"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/gcp"
+  to="/docs/netdata-agent/installation/gcp"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/kubernetes"
+  to="/docs/netdata-agent/installation/kubernetes"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/kubernetes-helm-chart-reference"
+  to="/docs/netdata-agent/installation/kubernetes-helm-chart-reference"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/linux"
+  to="/docs/netdata-agent/installation/linux"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/linux/native-linux-distribution-packages"
+  to="/docs/netdata-agent/installation/linux/native-linux-distribution-packages"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/linux/offline-systems"
+  to="/docs/netdata-agent/installation/linux/offline-systems"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/linux/switch-install-types-and-release-channels"
+  to="/docs/netdata-agent/installation/linux/switch-install-types-and-release-channels"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/macos"
+  to="/docs/netdata-agent/installation/macos"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/pfsense"
+  to="/docs/netdata-agent/installation/pfsense"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/synology"
+  to="/docs/netdata-agent/installation/synology"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/windows"
+  to="/docs/netdata-agent/installation/windows"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/installation/windows/switching-install-types-and-release-channels"
+  to="/docs/netdata-agent/installation/windows/switching-install-types-and-release-channels"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/logging"
+  to="/docs/netdata-agent/logging"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/maintenance"
+  to="/docs/netdata-agent/maintenance"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/maintenance/service-control"
+  to="/docs/netdata-agent/maintenance/service-control"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/node-identities"
+  to="/docs/netdata-agent/node-identities"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/quickstart-deployment"
+  to="/docs/netdata-agent/quickstart-deployment"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/registry"
+  to="/docs/netdata-agent/registry"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/resource-utilization"
+  to="/docs/netdata-agent/resource-utilization"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/resource-utilization/impact-on-cloud-vms"
+  to="/docs/netdata-agent/resource-utilization/impact-on-cloud-vms"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/versions-&-platforms"
+  to="/docs/netdata-agent/versions-&-platforms"
+
+[[redirects]]
+  from="/docs/agent/netdata-agent/vm-templates"
+  to="/docs/netdata-agent/vm-templates"
+
+[[redirects]]
+  from="/docs/agent/netdata-ai"
+  to="/docs/netdata-ai"
+
+[[redirects]]
+  from="/docs/agent/netdata-ai/mcp/mcp-connections/pagerduty"
+  to="/docs/netdata-ai/mcp/mcp-connections/pagerduty"
+
+[[redirects]]
+  from="/docs/agent/netdata-cloud-on-prem"
+  to="/docs/netdata-cloud-on-prem"
+
+[[redirects]]
+  from="/docs/agent/netdata-parents"
+  to="/docs/netdata-parents"
+
+[[redirects]]
+  from="/docs/agent/netdata-parents/metrics-centralization-points"
+  to="/docs/netdata-parents/metrics-centralization-points"
+
+[[redirects]]
+  from="/docs/agent/netdata-parents/metrics-centralization-points/clustering-and-high-availability-of-netdata-parents"
+  to="/docs/netdata-parents/metrics-centralization-points/clustering-and-high-availability-of-netdata-parents"
+
+[[redirects]]
+  from="/docs/agent/netdata-parents/metrics-centralization-points/replication-of-past-samples"
+  to="/docs/netdata-parents/metrics-centralization-points/replication-of-past-samples"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring"
+  to="/docs/network-performance-monitoring"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/3com-huawei"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/3com-huawei"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/aruba-clearpass"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/aruba-clearpass"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/barracuda"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/barracuda"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/checkpoint"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/checkpoint"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/cisco-firepower"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/cisco-firepower"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/cisco-firepower-asa"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/cisco-firepower-asa"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/cisco-icm"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/cisco-icm"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/cradlepoint"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/cradlepoint"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/cyberpower-pdu"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/cyberpower-pdu"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/dell-powerconnect"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/dell-powerconnect"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/dialogic-media-gateway"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/dialogic-media-gateway"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/eaton-ups"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/eaton-ups"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/exagrid"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/exagrid"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/fortinet-fortiswitch"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/fortinet-fortiswitch"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/gigamon"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/gigamon"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/hpe-proliant"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/hpe-proliant"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/huawei-switches"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/huawei-switches"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/infinera-coriant-groove"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/infinera-coriant-groove"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/juniper"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/juniper"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/mcafee-web-gateway"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/mcafee-web-gateway"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/nvidia-cumulus-linux-switch"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/nvidia-cumulus-linux-switch"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/palo-alto-networks-pan-os"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/palo-alto-networks-pan-os"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/riverbed-interceptor"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/riverbed-interceptor"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/device-metrics/integrations/zyxel-switch"
+  to="/docs/network-performance-monitoring/device-metrics/integrations/zyxel-switch"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/licensing-monitoring/integrations/blue-coat-licensing"
+  to="/docs/network-performance-monitoring/licensing-monitoring/integrations/blue-coat-licensing"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/network-flows/enrichment-methods/gcp-ip-ranges"
+  to="/docs/network-performance-monitoring/network-flows/enrichment-methods/gcp-ip-ranges"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/network-flows/enrichment-methods/ip2location-lite-ip-country"
+  to="/docs/network-performance-monitoring/network-flows/enrichment-methods/ip2location-lite-ip-country"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/network-flows/enrichment-methods/ipip-country-database"
+  to="/docs/network-performance-monitoring/network-flows/enrichment-methods/ipip-country-database"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/2wcom-gmbh-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/2wcom-gmbh-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/a10-networks-previously-raksha-networks-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/a10-networks-previously-raksha-networks-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/accuenergy-canada-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/accuenergy-canada-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/aol-netscape-communications-corp-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/aol-netscape-communications-corp-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/arbor-networks-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/arbor-networks-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/askey-computer-corp-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/askey-computer-corp-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/atlas-computer-equipment-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/atlas-computer-equipment-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/avaya-communication-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/avaya-communication-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/bekarts-international-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/bekarts-international-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/broadband-access-systems-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/broadband-access-systems-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/brocade-communications-systems-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/brocade-communications-systems-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/cable-television-laboratories-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/cable-television-laboratories-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/chloride-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/chloride-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/chromatis-networks-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/chromatis-networks-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/clickarrray-networks-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/clickarrray-networks-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/compaq-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/compaq-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/coriolis-networks-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/coriolis-networks-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/crossbeam-systems-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/crossbeam-systems-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/cube-optics-ag-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/cube-optics-ag-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/cumulus-networks-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/cumulus-networks-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/eaton-corporation-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/eaton-corporation-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/engenio-information-technologies-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/engenio-information-technologies-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/fujitsu-germany-gmbh-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/fujitsu-germany-gmbh-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/gigamon-systems-llc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/gigamon-systems-llc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/h3c-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/h3c-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/hewlett-packard-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/hewlett-packard-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/image-project-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/image-project-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/kcp-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/kcp-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/kentix-gmbh-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/kentix-gmbh-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/lancast-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/lancast-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/latitude-communications-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/latitude-communications-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/lenovo-enterprise-business-group-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/lenovo-enterprise-business-group-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/maipu-electric-industrial-co-ltd-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/maipu-electric-industrial-co-ltd-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/mellanox-technologies-ltd-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/mellanox-technologies-ltd-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/mission-critical-software-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/mission-critical-software-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/national-standardization-committee-of-radio-television-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/national-standardization-committee-of-radio-television-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/netline-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/netline-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/netscaler-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/netscaler-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/network-appliance-corporation-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/network-appliance-corporation-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/nice-systems-ltd-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/nice-systems-ltd-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/nokia-formerly-infinera-corp-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/nokia-formerly-infinera-corp-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/one4net-gmbh-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/one4net-gmbh-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/oracle-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/oracle-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/pacific-broadbank-networks-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/pacific-broadbank-networks-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/padtec-optical-components-and-systems-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/padtec-optical-components-and-systems-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/pan-dacom-direkt-gmbh-formerly-pan-dacom-networking-ag-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/pan-dacom-direkt-gmbh-formerly-pan-dacom-networking-ag-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/qlogic-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/qlogic-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/qtech-llc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/qtech-llc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/qualix-group-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/qualix-group-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/red-lion-controls-n-tron-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/red-lion-controls-n-tron-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/richard-hirschmann-gmbh-co-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/richard-hirschmann-gmbh-co-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/riverbed-technology-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/riverbed-technology-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/rogue-engineering-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/rogue-engineering-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/schechtertech-llc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/schechtertech-llc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/siemens-ag-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/siemens-ag-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/trango-networks-llc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/trango-networks-llc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/tylink-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/tylink-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/vertiv-formerly-emerson-energy-systems-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/vertiv-formerly-emerson-energy-systems-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/videoserver-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/videoserver-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/viptela-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/viptela-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/watchguard-technologies-inc-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/watchguard-technologies-inc-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/xedia-corporation-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/xedia-corporation-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/network-performance-monitoring/snmp-traps/integrations/zenitel-norway-as-snmp-traps"
+  to="/docs/network-performance-monitoring/snmp-traps/integrations/zenitel-norway-as-snmp-traps"
+
+[[redirects]]
+  from="/docs/agent/opentelemetry"
+  to="/docs/opentelemetry"
+
+[[redirects]]
+  from="/docs/agent/opentelemetry/syslog-from-network-devices/integrations/syslog-from-network-devices"
+  to="/docs/opentelemetry/syslog-from-network-devices/integrations/syslog-from-network-devices"
+
+[[redirects]]
+  from="/docs/agent/security-and-privacy-design"
+  to="/docs/security-and-privacy-design"
+
+[[redirects]]
+  from="/docs/agent/welcome-to-netdata"
+  to="/docs/welcome-to-netdata"
+
+[[redirects]]
+  from="/docs/agent/welcome-to-netdata/monitor-anything"
+  to="/docs/welcome-to-netdata/monitor-anything"
+
+[[redirects]]
+  from="/docs/agent/welcome-to-netdata/reporting"
+  to="/docs/welcome-to-netdata/reporting"
+
+# Favicon (2026-12-01): forum and chat link previews request these icon paths.
+
+[[redirects]]
+  from="/favicon.ico"
+  to="/img/favicon-32x32.png"
+
+[[redirects]]
+  from="/img/favicon.ico"
+  to="/img/favicon-32x32.png"
 # section: static << END

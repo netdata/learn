@@ -273,6 +273,19 @@ class LegacyRedirectGateMainTests(unittest.TestCase):
         written = redirects.readRedirectsFromFile(str(self.fixture.netlify_path))
         self.assertEqual(written, {"/docs/old/dcstat": "/docs/current/dcstat"})
 
+    def test_static_wildcard_conflict_fails_before_the_catalogue_or_netlify_change(self):
+        # A page under a relocated section's wildcard is renamed: the wildcard computes the old
+        # destination, so the run must stop before it records the move or rewrites netlify.toml.
+        self.fixture.close()
+        self.fixture = _GateFixture(static_rules=rule("/docs/w/*", "/docs/new/:splat"))
+        before = self.fixture.netlify_path.read_text(encoding="utf-8")
+        source = GH + "docs/page.md"
+        moved = {"https://learn.netdata.cloud/docs/new/page": source}
+        with self.assertRaisesRegex(ValueError, "Static wildcard conflicts"):
+            self.run_main({source: "/docs/new/renamed"}, {"/docs/w/page": source}, moved=moved)
+        self.appended.assert_not_called()
+        self.assertEqual(self.fixture.netlify_path.read_text(encoding="utf-8"), before)
+
     def test_completed_source_move_generates_the_redirect_from_the_catalogue(self):
         mapping = {GH + "src/new/integrations/dcstat.md": "/docs/current/dcstat"}
         legacy = {"/docs/old/dcstat": GH + "src/new/integrations/dcstat.md"}

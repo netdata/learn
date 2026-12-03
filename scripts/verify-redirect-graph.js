@@ -1,6 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// Learn's own host: an absolute URL on it would skip the rendered-target and chain checks.
+const SITE_HOSTNAME = 'learn.netdata.cloud';
+
 function normalizeRoute(value) {
   const pathname = value.split(/[?#]/, 1)[0];
   return pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
@@ -63,10 +66,31 @@ function validateSource(rule) {
   if (!rule.from.startsWith('/')) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   if (/[?#\s]/.test(rule.from)) throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
   validatePercentEncoding(rule.from, rule.line, 'source');
+  // Non-ASCII must be percent-encoded, so a raw and an escaped spelling cannot both exist.
+  if (/[^\x21-\x7e]/.test(rule.from)) {
+    throw new Error(`Redirect source must percent-encode non-ASCII characters at line ${rule.line}: ${rule.from}`);
+  }
+  // One spelling per path: the same-site checker decodes sources, so escaping a character that may
+  // appear raw (including ':' and '*', which would become pattern syntax) creates a second spelling
+  // this verifier would match and shadow-check separately.
+  for (const escape of rule.from.match(/%[0-9a-f]{2}/gi) || []) {
+    // Hex case is equivalent in an escape; uppercase only keeps one spelling for prefix checks too.
+    if (escape !== escape.toUpperCase()) {
+      throw new Error(`Redirect source escape must use uppercase hex at line ${rule.line}: ${rule.from}`);
+    }
+    if (/[A-Za-z0-9\-._~!$&'()*+,;=:@]/.test(String.fromCharCode(parseInt(escape.slice(1), 16)))) {
+      throw new Error(`Redirect source escapes a character that may appear raw at line ${rule.line}: ${rule.from}`);
+    }
+  }
   const stars = [...rule.from.matchAll(/\*/g)];
   if (stars.length > 1 || (stars.length === 1 && !rule.from.endsWith('/*')) || rule.from.includes(':')) {
     throw new Error(`Unsupported redirect source pattern at line ${rule.line}: ${rule.from}`);
   }
+  // Browsers read a backslash as '/', so '/\host' is protocol-relative too.
+  if (/^[/\\]{2}/.test(rule.to)) {
+    throw new Error(`Protocol-relative redirect target at line ${rule.line}: ${rule.to}; write a path or an absolute URL`);
+  }
+  if (rule.to.includes('\\')) throw new Error(`Backslash in redirect target at line ${rule.line}: ${rule.to}`);
   if (rule.to.startsWith('/')) {
     if (/[?#\s]/.test(rule.to)) throw new Error(`Malformed redirect target at line ${rule.line}: ${rule.to}`);
     validatePercentEncoding(rule.to, rule.line, 'target');
@@ -78,6 +102,9 @@ function validateSource(rule) {
     let url;
     try { url = new URL(rule.to); } catch { throw new Error(`Malformed external redirect target at line ${rule.line}: ${rule.to}`); }
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error(`Unsupported redirect target at line ${rule.line}: ${rule.to}`);
+    if (url.hostname.toLowerCase().replace(/\.$/, '') === SITE_HOSTNAME) {
+      throw new Error(`Same-site redirect target must be a path at line ${rule.line}: ${rule.to}`);
+    }
   }
 }
 
@@ -133,7 +160,13 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
 
   for (const rule of rules) {
     validateSource(rule);
-    const identity = normalizeRoute(rule.from);
+    // Compare decoded spellings segment by segment, as the same-site checker does.
+    let identity;
+    try {
+      identity = normalizeRoute(rule.from.split('/').map((segment) => decodeURIComponent(segment)).join('/'));
+    } catch {
+      throw new Error(`Malformed redirect source at line ${rule.line}: ${rule.from}`);
+    }
     const previous = identities.get(identity);
     if (previous) {
       const kind = normalizeRoute(previous.to) === normalizeRoute(rule.to) ? 'Duplicate' : 'Conflicting';
@@ -240,22 +273,41 @@ function verifyRedirectGraph({netlifyPath, staticPath, publishDir, policyPath, p
     }
   }
 
-  const flows = policy.network_flows;
-  if (flows.historical_suffixes.length !== 42 || new Set(flows.historical_suffixes).size !== 42) {
-    throw new Error('Network Flows historical inventory must contain exactly 42 unique routes');
-  }
-  for (const suffix of flows.historical_suffixes) {
-    const source = flows.source_prefix + suffix;
-    const expected = flows.target_prefix + suffix;
-    const match = matchRedirect(source);
-    if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
-      throw new Error(`Historical Network Flows route is not terminal: ${source} -> ${expected}`);
+  // Each relocated section pins its complete pre-move inventory, so a wildcard regression cannot hide a lost page.
+  const sectionMoves = [
+    {label: 'Network Flows', move: policy.network_flows, size: 42},
+    {label: 'SNMP Traps', move: policy.snmp_traps, size: 18},
+  ];
+  let historicalRoutes = 0;
+  for (const {label, move, size} of sectionMoves) {
+    const identities = new Set(move.historical_suffixes.map((suffix) => normalizeRoute(move.source_prefix + suffix)));
+    if (move.historical_suffixes.length !== size || identities.size !== size) {
+      throw new Error(`${label} historical inventory must contain exactly ${size} unique routes`);
     }
+    for (const suffix of move.historical_suffixes) {
+      const source = move.source_prefix + suffix;
+      const expected = move.target_prefix + suffix;
+      const match = matchRedirect(source);
+      // An exact rule placed before the section wildcard overrides a pinned route only after its
+      // relocated page is gone (renamed by a later ingest); it must land on a rendered page in one hop.
+      if (match && !match.rule.from.endsWith('*') && normalizeRoute(match.target) !== normalizeRoute(expected)) {
+        const target = normalizeRoute(match.target);
+        if (routes.has(normalizeRoute(expected))) {
+          throw new Error(`Historical ${label} route override replaces a live page: ${source} -> ${match.target}, not ${expected}`);
+        }
+        if (!match.target.startsWith('/') || !routes.has(target) || matchRedirect(target)) {
+          throw new Error(`Historical ${label} route override is not terminal: ${source} -> ${match.target}`);
+        }
+      } else if (!match || normalizeRoute(match.target) !== normalizeRoute(expected) || !routes.has(normalizeRoute(expected))) {
+        throw new Error(`Historical ${label} route is not terminal: ${source} -> ${expected}`);
+      }
+    }
+    const adjacent = `${move.source_prefix}-archive/example`;
+    if (matchRedirect(adjacent)) throw new Error(`${label} wildcard matches adjacent prefix: ${adjacent}`);
+    historicalRoutes += size;
   }
-  const adjacent = `${flows.source_prefix}-archive/example`;
-  if (matchRedirect(adjacent)) throw new Error(`Network Flows wildcard matches adjacent prefix: ${adjacent}`);
 
-  return {rules: rules.length, routes: routes.size, historicalRoutes: flows.historical_suffixes.length};
+  return {rules: rules.length, routes: routes.size, historicalRoutes};
 }
 
 if (require.main === module) {
@@ -266,7 +318,7 @@ if (require.main === module) {
       publishDir: path.resolve(process.argv[4] || 'build'),
       policyPath: path.resolve(process.argv[5] || 'config/redirect-policy.json'),
     });
-    console.log(`Verified ${result.rules} redirects against ${result.routes} published routes and ${result.historicalRoutes} historical Network Flows routes.`);
+    console.log(`Verified ${result.rules} redirects against ${result.routes} published routes and ${result.historicalRoutes} historical routes of relocated sections.`);
   } catch (error) {
     console.error(`Redirect graph verification failed: ${error.message}`);
     process.exitCode = 1;
