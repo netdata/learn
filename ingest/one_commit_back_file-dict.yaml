@@ -1264,6 +1264,8 @@
   learn_path: /docs/collecting-metrics/collectors/applications/icecast
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/intelgpu/README.md
   learn_path: /docs/collecting-metrics/collectors/hardware-and-sensors/intel-gpu
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/ioping/README.md
+  learn_path: /docs/collecting-metrics/collectors/synthetic-testing/ioping-go
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/ipfs/README.md
   learn_path: /docs/collecting-metrics/collectors/storage-and-filesystems/ipfs
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/isc_dhcpd/README.md
