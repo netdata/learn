@@ -762,8 +762,6 @@
   learn_path: /docs/collecting-metrics/collectors/containers-and-vms/proxmox-ve-monitoring
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/idlejitter.plugin/README.md
   learn_path: /docs/collecting-metrics/collectors/synthetic-testing/idle-os-jitter
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/ioping.plugin/README.md
-  learn_path: /docs/collecting-metrics/collectors/synthetic-testing/ioping
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/log2journal/README.md
   learn_path: /docs/logs-management/text-files-to-journals/log2journal
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/macos-logs.plugin/README.md
@@ -1265,7 +1263,7 @@
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/intelgpu/README.md
   learn_path: /docs/collecting-metrics/collectors/hardware-and-sensors/intel-gpu
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/ioping/README.md
-  learn_path: /docs/collecting-metrics/collectors/synthetic-testing/ioping-go
+  learn_path: /docs/collecting-metrics/collectors/synthetic-testing/ioping
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/ipfs/README.md
   learn_path: /docs/collecting-metrics/collectors/storage-and-filesystems/ipfs
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/isc_dhcpd/README.md

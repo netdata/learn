@@ -17336,4 +17336,8 @@
   from="/docs/collecting-metrics/collectors/hardware-and-sensors/ipmi-experimental-go-collector"
   to="/docs/collecting-metrics/collectors/hardware-and-sensors/ipmi-go-collector"
 
+[[redirects]]
+  from="/docs/collecting-metrics/collectors/synthetic-testing/ioping-go"
+  to="/docs/collecting-metrics/collectors/synthetic-testing/ioping"
+
 # section: dynamic << END
