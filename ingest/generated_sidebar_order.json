@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "netdata/docs/.map/map.yaml",
   "source_sha256": "4e8d1aaae20fe6c6a92daffa8787cc66d3af4a84c7fa1dc66d3a6f28e78f1963",
-  "source_corpus_sha256": "c5aedef6a7aae3dca3a3b45d1b62c01e6be0b6c37c605a79ac4595777ae40513",
+  "source_corpus_sha256": "391ba534e2e505c5e71e1751ef12b14eeaf464c6dcded6e067be60f6c4ef656d",
   "order": [
     {
       "parent_path": "Alerts & Notifications",
@@ -1830,5 +1830,5 @@
       "position": 190
     }
   ],
-  "full_ingest_identity_sha256": "5a5d0c6ffd446c5f961db18260bd34f66079346a676411fba03da6bbd6249054"
+  "full_ingest_identity_sha256": "4e98149a67cdf2a50a21012e3dce597cb427ddcd53fb03d5417bbb8d0c1e754d"
 }
