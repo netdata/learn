@@ -249,8 +249,9 @@ its own retry policy. Failure never permits a lower source tier to bypass an own
 collects for the public job name, and its successful selection stays sticky on identical source snapshots.
 
 DynCfg `update` rejects every failed preflight regardless of `autodetection_retry`, preserving the incumbent:
-`422` for a permanent or unclassified collector failure, `503` for a temporary one. Successful replacement preflight
-returns `202` before runtime startup completes. Enabling a passive or disabled job accepts intent with `202` before
+`422` for a permanent or unclassified collector failure, `503` for a temporary one. A shared job that another Agent
+collects is not a failure: the edit is adopted with `202` and the job waits in `standby`. Successful replacement
+preflight returns `202` before runtime startup completes. Enabling a passive or disabled job accepts intent with `202` before
 probing; later failures are reported through job status and use the retry policy above. Repeated `enable` on an
 already-enabled job preserves its work and retry deadlines regardless of health. It returns `202` while health is
 Accepted and `200` otherwise, including Failed. `add` is passive until enabled. RESTART probes only the currently
@@ -386,7 +387,10 @@ Pattern:
 - Function package MUST import only framework/function types and other allowed dependencies, not the collector package;
 - the Function package `Deps` interface MUST expose only the methods the Function needs and MUST NOT expose, return, or
   embed `*Collector`;
-- `Collector.Cleanup()` forwards cleanup to the Function router.
+- `Collector.Cleanup()` forwards cleanup to the Function router;
+- self-contained code used only by the Function package (a parser, renderer or SQL checker with no Function state)
+  MAY move to a leaf package under `<name>func/internal/`, which Go visibility keeps out of the collector package.
+  Example: `collector/postgres/pgfunc/internal/explain` and `collector/postgres/pgfunc/internal/sqlcheck`.
 
 Use `catofunc/` as the primary example. Test the Function package with fake deps so the boundary is compile-enforced.
 
@@ -487,7 +491,11 @@ timeout 15s go run ./cmd/godplugin -m <name> -d
 
 Success means the module is registered, a job starts, and the command keeps running until the timeout stops it. Treat
 `unknown module`, `no jobs started`, config-load errors, or an immediate exit before the timeout as failures. Use
-`-c <config-dir>` when the test config lives outside the normal go.d config search path.
+`-c <config-dir>` when the test config lives outside the normal go.d config search path, and always on a host with an
+installed Agent: run from a terminal, the plugin ignores `NETDATA_USER_CONFIG_DIR` and `NETDATA_STOCK_CONFIG_DIR` and
+falls back to the installed Agent's configuration directories, so without `-c` it loads that Agent's configuration and
+runs its jobs of the module. `-c` replaces only the user directory: a file it lacks (`go.d.conf`,
+`go.d/<name>.conf`) is still read from the installed Agent's stock directory.
 
 When the collector uses concurrency or Functions, also run:
 
