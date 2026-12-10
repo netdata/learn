@@ -45,8 +45,8 @@ class IngestDependencyPolicyTests(unittest.TestCase):
         self.assertTrue(active_workflows)
         contents = "\n".join(path.read_text(encoding="utf-8") for path in active_workflows)
 
-        # Dependabot owns the versions; the policy is the pin form: a full commit plus the
-        # release it names, so a bump changes both together.
+        # Dependabot owns the versions and rewrites the commit and its release comment
+        # together; this checks the pin form, not that the comment matches the commit.
         uses = re.findall(r"^\s*(?:-\s*)?uses:\s*(\S.*?)\s*$", contents, re.MULTILINE)
         self.assertTrue(uses)
         pinned = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40} # v\d+(?:\.\d+){0,2}$")

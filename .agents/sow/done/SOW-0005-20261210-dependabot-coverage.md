@@ -2,9 +2,9 @@
 
 ## Status
 
-Status: in-progress
+Status: completed
 
-Sub-state: policy decided by the user; implementation started.
+Delivered in pull request 3245 (branch `deps/dependabot-coverage`).
 
 ## Requirements
 
@@ -29,7 +29,7 @@ Facts:
   2026-12-10).
 - Dependabot version updates cover the root npm project, `/.learn_environment` (pip) and GitHub
   Actions (`.github/dependabot.yml`).
-- 21 Dependabot alerts are open (3 critical, 9 high, 8 medium, 1 low); every one is a transitive
+- 21 Dependabot alerts are open (3 critical, 10 high, 7 medium, 1 low); every one is a transitive
   npm package in `yarn.lock` (list under Analysis).
 - Dependabot's security-update jobs for these alerts fail with `security_update_not_possible`
   (for example the joi job on master at `a21eb38a6`): the fixed version is either blocked by a
@@ -57,12 +57,16 @@ Unknowns:
   not consume directly) is tied to its real use by a check that fails on drift, and CI runs that
   check. Verified by a test that fails when a version is changed in only one place.
 - CI runs Learn's own test suites on pull requests, so a dependency PR that breaks them fails.
-  Verified by a deliberately failing commit in the PR, then reverted.
+  Verified by the workflow's steps passing on the pull request and by local negative checks.
+  (Revised 2026-12-10: the deliberately failing commit was replaced by local negative checks;
+  the ingest pytest suite stays out of CI because 6 of its tests already fail on master, see
+  Followup.)
 - Every dependency is on the latest version that passes the tests and that its dependents allow.
   Verified by `yarn outdated`, `npm outdated` per sub-project, the PyPI check and the Actions
   release check, with each exception recorded.
-- The open Dependabot alerts are closed by fixed versions, or dismissed with a recorded reason
-  where no fixed version is usable. Verified by the alerts API after merge.
+- The open Dependabot alerts are closed by fixed versions where the dependents accept one; the
+  rest are reported to the user as exceptions (user policy, 2026-12-10), listed in the spec.
+  Verified by the alerts API after merge.
 - The build, the link gates, all test suites and the Netlify deploy preview pass.
 
 ## Analysis
@@ -212,7 +216,9 @@ earlier numbered decision list is superseded. Applied as follows:
      `static.toml`, the workflows and the Dockerfile on one version.
    - npm: follows Node. Every Node 22 release from 22.23.3 to 22.24.0 bundles npm 10.9.9
      (nodejs.org release index), so the separate `NPM_VERSION` pin is dropped and Netlify uses
-     the npm bundled with `NODE_VERSION`.
+     the npm bundled with `NODE_VERSION`. npm 10.9.11 exists but is not bundled with any Node
+     22 release; a separate npm pin is a version Dependabot cannot track (policy 1), so npm
+     takes the version its runtime ships and moves when Node.js does.
    - Python runtime: the workflows request `3.13`, which `setup-python` resolves to the newest
      3.13 patch on every run, so patches need no tracking; a minor upgrade is a major-type change
      and stays an exception. Recorded in the spec as untracked by Dependabot.
@@ -284,28 +290,83 @@ Local, Node.js 22.24.0, after all changes:
   indexnow 64, swagger 3, dependency-authority 4, site-build-gate 4, non-production-headers 3,
   all passing.
 - Link checker `node --test tests/link_integrity.test.mjs`: 34 passed.
-- Ingest pytest (Python 3.13, new lock): 139 passed, 7 failed; the same 7 fail with master's lock.
-  `test_dependency_policy` passes after this change; the 6 `test_seo_grid_generation` failures
-  are in ingest grid recovery, unrelated to dependencies (reported to the user).
+- Ingest pytest (Python 3.13): master's lock and master's tests 139 passed, 7 failed; the new
+  lock with master's tests fails the same 7 (no change from the Python updates); the final tree
+  140 passed, 6 failed. The seventh was `test_dependency_policy` (the stale exact Actions list),
+  fixed here; the 6 remaining are `test_seo_grid_generation` recovery tests, unrelated to
+  dependencies (reported to the user).
 - Negative checks: an unpinned action fails the pin test; a Dockerfile-only Node change fails the
   Node drift test; a CDN version differing from the installed package fails the Nedi test.
 - Real use: rendered Ask Nedi page loads mermaid 12.4.1, viz 3.32.0, turndown 7.2.5 with the new
   hashes; a rendered integration grid keeps separate left/right radii; `docusaurus start`
   compiles, serves pages (200) and accepts the live-reload WebSocket (101).
 - Dependency-impact calibration not run locally (it creates git worktrees); the advisory
-  dependency-impact job runs the updated checker on the pull request.
+  dependency-impact job ran the updated checker on the pull request and passed (no rendered
+  or visual difference between master and the pull request).
+- Pull request 3245 CI: every check passed, including the new workflow, the Netlify build, the
+  rendered link jobs and the dependency-impact comparison.
+- Deploy preview, headless browser on `/docs/ask-nedi`: all five jsDelivr files return 200 with
+  their integrity hashes (no integrity errors), markdown-it, mermaid, viz and turndown globals
+  are present, the chat input renders. Only console error: `/cdn-cgi/rum` 404, expected on
+  previews (README).
+
+Reviews (bots on pull request 3245), each verified against the code:
+
+- cubic: unparseable jsDelivr URLs were skipped silently (fixed: the checker and `--write`
+  reject them, test added); integrity-only drift untested (test added); SOW severity counts
+  (fixed: 10 high, 7 medium); ingest count 7 vs 6 (fixed above); npm 10.9.11 unrecorded
+  (recorded under decision 1); the Actions pin comment overstated what the test checks
+  (comment narrowed); the Node drift test listed two workflows (now scans every workflow);
+  README overstated the CDN test (narrowed to jsDelivr URLs).
+- CodeRabbit: CI ran only the dependency tests (fixed: the workflow runs every vitest file
+  except the build-dependent redirect graph, which the Netlify post-build gate covers, plus all
+  node suites); `setup-python` could use a cached older 3.13 patch (fixed: `check-latest: true`
+  in both Python workflows).
+
+Same-failure search: exact-version assertions on dependencies (`2.0.5`, `22.23.3`, `10.9.9`,
+action lists) were the root of the stale tests; remaining exact assertions are deliberate
+(`resolutions` values, `@docusaurus/faster` and search-local exact pins, the posthog version
+baseline) and are updated together with their pins.
+
+Sensitive data gate: the changes and this SOW contain package names, versions, public alert
+numbers and public URLs only; the PostHog key in `docusaurus.config.js` is a public client key
+and was not added or copied.
+
+Artifact maintenance gate:
+
+- AGENTS.md: dependency workflow pointer added under Project-specific commands.
+- Runtime project skills: none added; the update procedure is captured by the spec, the tests
+  and the script, and has run once.
+- Specs: new `.agents/sow/specs/dependencies.md`.
+- End-user/operator docs: README (Node version, Nedi CDN rule, npm and Playwright notes),
+  FIRST-TOUCH-ATTRIBUTION.md (Node version). Learn readers are not affected.
+- End-user/operator skills: none exist for this repository.
+- SOW lifecycle: completed and moved to `done/` in the pull request.
 
 ## Outcome
 
-Pending.
+Dependabot tracks every npm project, the Node.js runtime and the Ask Nedi CDN libraries; every
+dependency is on the newest version its dependents accept; CI runs the site test suites and the
+coherence checks on every pull request. Alerts 584, 590, 585 and one copy of 571 are fixed by
+the updates; the alerts whose fix no dependent accepts are reported to the user and listed in
+the spec.
 
 ## Lessons Extracted
 
-Pending.
+- Dependabot version updates never refresh transitive lockfile entries; without a periodic
+  in-range re-resolve, the lockfile ages (267 of 1,731 entries were behind).
+- A `resolutions` pin blocks Dependabot's own security fix for that package
+  (`security_update_not_possible`); pins must be raised by hand to the newest allowed version.
+- Exact-version assertions in tests go stale on the next update; check the pin form or the
+  coherence between declarations instead.
 
 ## Followup
 
-None yet.
+- Ingest `test_seo_grid_generation` (6 tests failing on master, unrelated to dependencies): not
+  part of this SOW; reported to the user as an exception for a decision.
+- Open alerts whose fix is outside every range the dependents declare: reported to the user;
+  they clear when Docusaurus and @tailwindcss/typography release versions that accept the fixes.
+- Pull requests 3221 and 3243: superseded by 3245; noted in the pull request for their reviewer.
 
 ## Regression Log
 

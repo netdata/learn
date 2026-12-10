@@ -1,9 +1,10 @@
-name: Dependency coherence
+name: Dependency coherence and site tests
 
-# Dependabot tracks some versions in a file that is not their only use: the Node.js
-# image in .devcontainer/Dockerfile (also netlify.toml and the workflows), the Ask Nedi
-# CDN libraries in package.json (also src/components/Nedi/assets.js), and pinned
-# actions. These tests fail when an update changes one place and not the others.
+# Runs the site test suites on every pull request, so a dependency update that breaks
+# them fails. They include the coherence checks: Dependabot tracks some versions in a
+# file that is not their only use (the Node.js image in .devcontainer/Dockerfile, the
+# Ask Nedi CDN libraries in package.json, pinned actions), and these tests fail when an
+# update changes one place and not the others.
 on:
   pull_request:
   merge_group:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   coherence:
-    name: Dependency coherence
+    name: Dependency coherence and site tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -43,14 +44,19 @@ jobs:
       - name: Install the locked dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Dependabot coverage and npm authority
-        run: npm run test:dependency-authority
+      # redirectGraph reads a rendered build/; the Netlify build runs the same redirect
+      # gate (scripts/run-post-build-gates.mjs).
+      - name: Site unit tests
+        run: npx vitest run --exclude src/seo/redirectGraph.test.js
 
-      - name: Node.js runtime and Ask Nedi CDN versions
-        run: npx vitest run src/seo/deploymentIntegrations.test.js src/components/Nedi/assets.test.js
-
-      - name: PostHog plugin baseline
-        run: npm run test:first-touch
+      - name: Node test suites
+        run: |
+          npm run test:first-touch
+          npm run test:indexnow
+          npm run test:swagger-ui-assets
+          npm run test:dependency-authority
+          npm run test:site-build-gate
+          npm run test:non-production-headers
 
       - name: Workflow action pins and the Python hash lock
         run: python3 -m unittest ingest/test_dependency_policy.py

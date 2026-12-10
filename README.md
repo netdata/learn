@@ -88,8 +88,8 @@ Documentation diagrams and Ask Nedi use Mermaid 12 with its version 12 rendering
 The renderer requires an ES2024-capable browser, including Safari 17.4 or newer. The local
 Docusaurus dependency and the separately loaded, integrity-checked Nedi asset use the same
 version; updating a local lock does not update the CDN bytes. The Nedi CDN libraries are
-declared in `package.json` so Dependabot tracks them, and a test fails when a CDN URL or
-integrity hash differs from the installed package. After a version update, run
+declared in `package.json` so Dependabot tracks them, and a test fails when a jsDelivr URL
+is not version-pinned with an integrity hash or differs from the installed package. After a version update, run
 `node scripts/nedi-cdn-assets.mjs --write`.
 The supported Mermaid theme wrapper remounts the upstream renderer when the color mode changes,
 so theme hydration cannot reuse a diagram's previous render identity. Rendering options remain

@@ -23,7 +23,18 @@ function installed(pkg, file) {
   return { version, integrity: `sha384-${digest}` };
 }
 
+// Every jsDelivr URL must be in the pinned form with an integrity hash; anything else
+// would be skipped by the version and hash checks.
+function assertAllParsed(source) {
+  const urls = source.match(/cdn\.jsdelivr\.net\/npm\//g)?.length ?? 0;
+  const parsed = [...source.matchAll(CDN_ASSET)].length;
+  if (urls !== parsed) {
+    throw new Error(`${urls - parsed} jsDelivr asset(s) are not in the pinned form with an integrity hash`);
+  }
+}
+
 export function checkNediCdnAssets(source = fs.readFileSync(ASSETS_FILE, 'utf8')) {
+  assertAllParsed(source);
   const assets = [...source.matchAll(CDN_ASSET)].map(([, pkg, version, file, , integrity]) => {
     const expected = installed(pkg, file);
     return { pkg, file, version, integrity, expected };
@@ -35,6 +46,7 @@ export function checkNediCdnAssets(source = fs.readFileSync(ASSETS_FILE, 'utf8')
 }
 
 export function rewriteNediCdnAssets(source) {
+  assertAllParsed(source);
   return source.replace(CDN_ASSET, (_, pkg, _version, file, indent) => {
     const { version, integrity } = installed(pkg, file);
     return `src: 'https://cdn.jsdelivr.net/npm/${pkg}@${version}/${file}',\n${indent}integrity: '${integrity}',`;

@@ -263,4 +263,19 @@ describe('Nedi CDN assets', () => {
     expect(checkNediCdnAssets(source).drift).toHaveLength(1);
     expect(checkNediCdnAssets(rewriteNediCdnAssets(source)).drift).toEqual([]);
   });
+
+  it('detects an integrity hash that differs from the installed file', () => {
+    const { assets } = checkNediCdnAssets();
+    const stale = assets[0];
+    const source = `src: 'https://cdn.jsdelivr.net/npm/${stale.pkg}@${stale.version}/${stale.file}',\n    integrity: 'sha384-stale',`;
+
+    expect(checkNediCdnAssets(source).drift).toHaveLength(1);
+  });
+
+  it('rejects a jsDelivr asset it cannot check', () => {
+    const source = `src: 'https://cdn.jsdelivr.net/npm/turndown/dist/turndown.js',`;
+
+    expect(() => checkNediCdnAssets(source)).toThrow(/not in the pinned form/);
+    expect(() => rewriteNediCdnAssets(source)).toThrow(/not in the pinned form/);
+  });
 });

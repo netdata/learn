@@ -22,13 +22,15 @@ What Learn depends on, how each dependency is tracked, and the rules that keep u
 | Node.js runtime | `.devcontainer/Dockerfile` `FROM node:X.Y.Z` | docker `/.devcontainer` |
 | npm runtime | none: Netlify uses the npm bundled with `NODE_VERSION` | follows Node.js |
 | Ask Nedi CDN libraries (markdown-it, mermaid, @viz-js/viz, turndown, @guyplusplus/turndown-plugin-gfm) | `package.json` devDependencies (mermaid is also a site dependency) | npm `/` |
-| Python runtime | `python-version: "3.13"` in the workflows | not tracked: `setup-python` installs the newest 3.13 patch on every run; a new minor is a deliberate upgrade |
+| Python runtime | `python-version: "3.13"` with `check-latest: true` in the workflows | not tracked: `setup-python` installs the newest 3.13 patch on every run; a new minor is a deliberate upgrade |
 | Nedi endpoint bundles (`nedi.netdata.cloud/*.js?v=N`) | `src/components/Nedi/assets.js` | not tracked: first-party, redeployed in place, no package |
 
 ## Coherence rules
 
 Where the tracked declaration is not the only place a version is used, a test fails when they
-differ. CI runs these tests on every pull request (`.github/workflows/dependency-coherence.yml`):
+differ. CI runs these tests, with the rest of the site test suites, on every pull request
+(`.github/workflows/dependency-coherence.yml`; the redirect graph, which needs a rendered build,
+runs in the Netlify post-build gates):
 
 - Node.js: `.devcontainer/Dockerfile`, `NODE_VERSION` in `netlify.toml` and `static.toml`, and the
   workflows' pinned Node versions are equal; no `NPM_VERSION` is set

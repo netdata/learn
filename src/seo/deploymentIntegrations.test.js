@@ -60,10 +60,11 @@ describe('shared deployment integrations', () => {
       const config = fs.readFileSync(path.join(root, relative), 'utf8');
       pinned.push(...[...config.matchAll(/NODE_VERSION = "([^"]+)"/g)].map((m) => [relative, m[1]]));
     }
-    for (const relative of [
-      '.github/workflows/generated-output-boundary.yml',
-      '.github/workflows/rendered-link-integrity.yml',
-    ]) {
+    const workflows = fs
+      .readdirSync(path.join(root, '.github/workflows'))
+      .filter((name) => name.endsWith('.yml'))
+      .map((name) => `.github/workflows/${name}`);
+    for (const relative of workflows) {
       const workflow = fs.readFileSync(path.join(root, relative), 'utf8');
       pinned.push(
         ...[...workflow.matchAll(/(?:node-version|NODE_VERSION):\s*"?(\d+\.\d+\.\d+)"?/g)].map((m) => [
