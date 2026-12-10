@@ -236,3 +236,16 @@ test('groups compatible Actions and Python updates without absorbing security fi
     /compatible-actions must be the only update group/,
   );
 });
+
+// A developer's npm or Yarn registry setting (for example a mirror in ~/.npmrc) is written
+// into the lockfiles on install; CI and Netlify must download from the official registry.
+test('every lockfile resolves packages from the official npm registry', () => {
+  const lockfiles = ['yarn.lock', 'scripts/link-integrity/package-lock.json', 'scripts/dep-impact/package-lock.json'];
+  for (const relative of lockfiles) {
+    const lock = fs.readFileSync(path.join(root, relative), 'utf8');
+    const urls = [...lock.matchAll(/"?resolved"?:?\s+"([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(urls.length > 0, `${relative} has resolved URLs`);
+    const foreign = urls.filter((url) => !url.startsWith('https://registry.npmjs.org/'));
+    assert.deepEqual(foreign, [], `${relative} must resolve from https://registry.npmjs.org/`);
+  }
+});

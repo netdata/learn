@@ -323,6 +323,13 @@ Reviews (bots on pull request 3245), each verified against the code:
   node suites); `setup-python` could use a cached older 3.13 patch (fixed: `check-latest: true`
   in both Python workflows).
 
+Security review (automated, after push): the lockfiles resolved every package from a registry
+mirror configured in the workstation's `~/.npmrc` (all 1,745 `yarn.lock` URLs and the six
+sub-project URLs; master had none). Fixed by pointing them back at `https://registry.npmjs.org/`
+and verified by fresh installs with empty caches restricted to that registry: every tarball
+matched its lockfile integrity hash. A test now rejects any other registry host in the three
+lockfiles (fails on a single mirror URL).
+
 Same-failure search: exact-version assertions on dependencies (`2.0.5`, `22.23.3`, `10.9.9`,
 action lists) were the root of the stale tests; remaining exact assertions are deliberate
 (`resolutions` values, `@docusaurus/faster` and search-local exact pins, the posthog version
@@ -357,6 +364,8 @@ the spec.
   in-range re-resolve, the lockfile ages (267 of 1,731 entries were behind).
 - A `resolutions` pin blocks Dependabot's own security fix for that package
   (`security_update_not_possible`); pins must be raised by hand to the newest allowed version.
+- A local registry setting (`~/.npmrc`) is written into every lockfile `resolved` URL on
+  install; lockfiles need a host check.
 - Exact-version assertions in tests go stale on the next update; check the pin form or the
   coherence between declarations instead.
 
