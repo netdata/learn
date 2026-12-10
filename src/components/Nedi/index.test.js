@@ -156,6 +156,14 @@ describe('Nedi component', () => {
     expect(window.location.search).toBe('?q=%20%20&utm_source=docs');
   });
 
+  // The DOM emulator normalizes calc() when it serializes a style; compare against its own
+  // serialization of the value the component writes.
+  const viewportHeight = (() => {
+    const probe = document.createElement('div');
+    probe.style.minHeight = 'calc(100vh - 0px)';
+    return probe.style.minHeight;
+  })();
+
   it('sizes the mount and the embed to the remaining viewport', () => {
     installEmbed();
     nediDependenciesReady.mockReturnValue(true);
@@ -165,9 +173,9 @@ describe('Nedi component', () => {
 
     const mount = container.firstChild;
     const mounted = document.getElementById(PERSISTENT_ID);
-    expect(mount.style.minHeight).toBe('calc(100vh - 0px)');
-    expect(mounted.style.minHeight).toBe('calc(100vh - 0px)');
-    expect(mounted.querySelector('.ai-agent-wrapper').style.minHeight).toBe('calc(100vh - 0px)');
+    expect(mount.style.minHeight).toBe(viewportHeight);
+    expect(mounted.style.minHeight).toBe(viewportHeight);
+    expect(mounted.querySelector('.ai-agent-wrapper').style.minHeight).toBe(viewportHeight);
     expect(document.activeElement).toBe(mounted.querySelector('.ai-agent-input'));
   });
 
@@ -179,7 +187,7 @@ describe('Nedi component', () => {
     tick(150);
 
     const mounted = document.getElementById(PERSISTENT_ID);
-    expect(mounted.style.minHeight).toBe('calc(100vh - 0px)');
+    expect(mounted.style.minHeight).toBe(viewportHeight);
     expect(mounted.querySelector('.ai-agent-input')).toBeNull();
   });
 

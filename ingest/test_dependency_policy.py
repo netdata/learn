@@ -41,20 +41,17 @@ class IngestDependencyPolicyTests(unittest.TestCase):
             self.assertIn("--hash=sha256:", "\n".join(lock_lines[start:end]), requirement)
 
     def test_active_workflows_pin_actions_and_install_the_hash_lock(self):
-        expected_actions = {
-            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
-            "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0",
-            "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0",
-            "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0",
-            "webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0",
-            "peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1",
-        }
         active_workflows = list(WORKFLOWS.glob("*.yml"))
         self.assertTrue(active_workflows)
         contents = "\n".join(path.read_text(encoding="utf-8") for path in active_workflows)
 
-        for action in expected_actions:
-            self.assertIn(action, contents)
+        # Dependabot owns the versions and rewrites the commit and its release comment
+        # together; this checks the pin form, not that the comment matches the commit.
+        uses = re.findall(r"^\s*(?:-\s*)?uses:\s*(\S.*?)\s*$", contents, re.MULTILINE)
+        self.assertTrue(uses)
+        pinned = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40} # v\d+(?:\.\d+){0,2}$")
+        for action in uses:
+            self.assertRegex(action, pinned)
         self.assertIsNone(re.search(r"^\s*uses:\s+[^@\s]+@v", contents, re.MULTILINE))
         self.assertEqual(contents.count('python-version: "3.13"'), 2)
         self.assertEqual(

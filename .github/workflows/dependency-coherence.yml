@@ -1,0 +1,62 @@
+name: Dependency coherence and site tests
+
+# Runs the site test suites on every pull request, so a dependency update that breaks
+# them fails. They include the coherence checks: Dependabot tracks some versions in a
+# file that is not their only use (the Node.js image in .devcontainer/Dockerfile, the
+# Ask Nedi CDN libraries in package.json, pinned actions), and these tests fail when an
+# update changes one place and not the others.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-coherence-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  coherence:
+    name: Dependency coherence and site tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the Node version Netlify builds with
+        id: node
+        run: |
+          version="$(sed -nE 's/.*NODE_VERSION = "([0-9.]+)".*/\1/p' netlify.toml | head -n 1)"
+          test -n "$version" || { echo "::error::NODE_VERSION not found in netlify.toml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: yarn
+
+      - name: Install the locked dependencies
+        run: yarn install --frozen-lockfile
+
+      # redirectGraph reads a rendered build/; the Netlify build runs the same redirect
+      # gate (scripts/run-post-build-gates.mjs).
+      - name: Site unit tests
+        run: npx vitest run --exclude src/seo/redirectGraph.test.js
+
+      - name: Node test suites
+        run: |
+          npm run test:first-touch
+          npm run test:indexnow
+          npm run test:swagger-ui-assets
+          npm run test:dependency-authority
+          npm run test:site-build-gate
+          npm run test:non-production-headers
+
+      - name: Workflow action pins and the Python hash lock
+        run: python3 -m unittest ingest/test_dependency_policy.py

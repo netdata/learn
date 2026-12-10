@@ -33,11 +33,11 @@ Please also look at the [style guide](https://github.com/netdata/netdata/blob/ma
     cd learn
     ```
 
-2. Install Node.js 22.23.3, the version pinned by the Netlify build. With `nvm`:
+2. Install Node.js 22.24.0, the version pinned by the Netlify build. With `nvm`:
 
     ```bash
-    nvm install 22.23.3
-    nvm use 22.23.3
+    nvm install 22.24.0
+    nvm use 22.24.0
     ```
 
 3. Install Yarn Classic 1.22.22 and the locked dependencies. Netlify selects Yarn because
@@ -84,10 +84,13 @@ parent range. Do not use a resolution to bypass an incompatible upstream depende
 
 ### Diagram browser compatibility
 
-Documentation diagrams and Ask Nedi use Mermaid 12.2.0 with its version 12 rendering defaults.
+Documentation diagrams and Ask Nedi use Mermaid 12 with its version 12 rendering defaults.
 The renderer requires an ES2024-capable browser, including Safari 17.4 or newer. The local
 Docusaurus dependency and the separately loaded, integrity-checked Nedi asset use the same
-version; updating a local lock does not update the CDN bytes.
+version; updating a local lock does not update the CDN bytes. The Nedi CDN libraries are
+declared in `package.json` so Dependabot tracks them, and a test fails when a jsDelivr URL
+is not version-pinned with an integrity hash or differs from the installed package. After a version update, run
+`node scripts/nedi-cdn-assets.mjs --write`.
 The supported Mermaid theme wrapper remounts the upstream renderer when the color mode changes,
 so theme hydration cannot reuse a diagram's previous render identity. Rendering options remain
 owned by Docusaurus and Mermaid.
@@ -126,11 +129,12 @@ shared Cloudflare site's automatic-installation mode and other hosts' settings u
   scopes and thresholds are unchanged.
 - Ingest uses dotenv 18 through its existing `config()` API. Removed preload and encrypted
   vault APIs are unused; no live ingestion is required to verify environment-file loading.
-- The local dependency-impact tool uses Playwright 1.64 and Pixelmatch 8. Pixelmatch now
+- The local dependency-impact tool uses Playwright 1.65 and Pixelmatch 8. Pixelmatch now
   measures color distance with OKLab/HyAB. Keep the existing comparison thresholds and
   run the documented same-build calibration after updating the checker.
-- Node 22.23.3 retains its approved bundled npm 10.9.9 line. A separate npm-major
-  migration is not required by these packages or the nested locked-install commands.
+- Netlify uses the npm bundled with `NODE_VERSION`, so npm follows the Node release. The
+  development container's `.devcontainer/Dockerfile` carries the Node version Dependabot
+  tracks; a test keeps `netlify.toml`, `static.toml` and the workflows on the same version.
 
 ## Ingest and process documentation files
 

@@ -22,7 +22,7 @@ test('Learn navbar carries internal campaign tags without a first-touch envelope
 });
 
 test('the installed PostHog plugin generates an asynchronous stub without a synchronous identity reader', () => {
-  assert.equal(require('posthog-docusaurus/package.json').version, '2.0.5');
+  assert.equal(require('posthog-docusaurus/package.json').version, '2.1.0');
   const options = config.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === 'posthog-docusaurus')[1];
   const plugin = posthogPlugin({}, { ...options, enableInDevelopment: true });
   const script = plugin.injectHtmlTags().headTags.find((tag) => tag.tagName === 'script').innerHTML;
@@ -48,9 +48,6 @@ test('the installed PostHog plugin generates an asynchronous stub without a sync
 test('the installed PostHog route module captures pageviews without producing first-touch cookies', () => {
   const plugin = posthogPlugin({}, { apiKey: 'phc_synthetic', enableInDevelopment: true });
   const filename = require.resolve(plugin.getClientModules()[0]);
-  const module = readFileSync(filename, 'utf8')
-    .replace("import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';", '')
-    .replace('export default', 'globalThis.lifecycle =');
   const events = [];
   const writes = [];
   const document = {};
@@ -58,12 +55,19 @@ test('the installed PostHog route module captures pageviews without producing fi
     get: () => '',
     set: (value) => writes.push(value),
   });
+  const module = { exports: {} };
   const context = {
-    ExecutionEnvironment: { canUseDOM: true },
     document,
     window: { document, posthog: { capture: (event) => events.push(event) } },
+    module,
+    exports: module.exports,
+    require: (id) => {
+      assert.equal(id, '@docusaurus/ExecutionEnvironment');
+      return { canUseDOM: true };
+    },
   };
-  vm.runInNewContext(module, context, { filename });
+  vm.runInNewContext(readFileSync(filename, 'utf8'), context, { filename });
+  context.lifecycle = module.exports.default;
   context.lifecycle.onRouteUpdate({ location: { pathname: '/docs/first' }, previousLocation: null });
   context.lifecycle.onRouteUpdate({
     location: { pathname: '/docs/second' }, previousLocation: { pathname: '/docs/first' },
@@ -72,7 +76,8 @@ test('the installed PostHog route module captures pageviews without producing fi
     location: { pathname: '/docs/second', hash: '#heading' }, previousLocation: { pathname: '/docs/second' },
   });
 
-  assert.deepEqual(events, ['$pageview', '$pageview']);
+  // The landing pageview comes from posthog.init; the route module adds one per path change.
+  assert.deepEqual(events, ['$pageview']);
   assert.deepEqual(writes, []);
 });
 

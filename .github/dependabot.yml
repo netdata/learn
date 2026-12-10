@@ -67,6 +67,44 @@ updates:
           - minor
           - patch
 
+  # The standalone link checker and the dependency-impact checker are separate npm
+  # projects with their own package-lock.json.
+  - package-ecosystem: npm
+    directory: /scripts/link-integrity
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      compatible-link-integrity:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /scripts/dep-impact
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      compatible-dep-impact:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # The development container's Node.js image is the tracked Node.js version; a test keeps
+  # netlify.toml, static.toml and the workflows on the same version.
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
