@@ -900,6 +900,8 @@
   learn_path: /docs/collecting-metrics/collectors/applications/ms-exchange
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/net_framework.md
   learn_path: /docs/collecting-metrics/collectors/applications/net-framework
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/network_policy_server.md
+  learn_path: /docs/collecting-metrics/collectors/applications/network-policy-server
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/network_subsystem.md
   learn_path: /docs/collecting-metrics/collectors/networking/network-subsystem
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/numa_architecture.md
