@@ -290,6 +290,11 @@ Output/reference skills: none.
 - Ingest tests: install the runtime dependencies pinned in
   `.learn_environment/ingest-requirements.txt` plus `pytest` (not pinned there), then run `pytest`
   from `ingest/`.
+- Dependencies: the tracking inventory and coherence rules are in
+  `.agents/sow/specs/dependencies.md`. A Node.js update changes `.devcontainer/Dockerfile`,
+  `netlify.toml`, `static.toml` and the workflows together; after updating an Ask Nedi CDN library
+  run `node scripts/nedi-cdn-assets.mjs --write`. Check them with
+  `.github/workflows/dependency-coherence.yml`'s steps.
 - Redirect rules: hand-maintained rules live in `static.toml`; the static section of `netlify.toml`
   mirrors it, and the dynamic section is written by `ingest/autogenerateRedirects.py`.
   `config/redirect-policy.json` and `scripts/verify-redirect-graph.js` are the redirect gates.

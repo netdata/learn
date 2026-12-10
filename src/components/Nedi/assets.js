@@ -17,18 +17,18 @@ export const NEDI_ASSETS = [
   },
   {
     type: 'js',
-    src: 'https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js',
-    integrity: 'sha384-8xUhuLNMjW/cI2Dacg3DR4WliYznvIg0LVG1stctThKD/YVrJFI9TNCFxft5NYgp',
+    src: 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js',
+    integrity: 'sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO',
   },
   {
     type: 'js',
-    src: 'https://cdn.jsdelivr.net/npm/@viz-js/viz@3.31.0/dist/viz-global.js',
-    integrity: 'sha384-iX6VK6ib27dxYB4T470zbHOsDDoLewuYvrIgv2B3XXe8kgfKsGMf8QIleFy6VPi4',
+    src: 'https://cdn.jsdelivr.net/npm/@viz-js/viz@3.32.0/dist/viz-global.js',
+    integrity: 'sha384-jEBQYD8dVT8bgi10SyP4TCqUsQLP9ZrVF6hEsMzSnB6juQYl/LerH0Zt4xb0bbHD',
   },
   {
     type: 'js',
-    src: 'https://cdn.jsdelivr.net/npm/turndown@7.2.4/dist/turndown.js',
-    integrity: 'sha384-VRHmZZ8b5mH5yknWcg48OJS6RmXZmlgvsqhOXJqY0rwvwirs1M12xd+49c3NpW6a',
+    src: 'https://cdn.jsdelivr.net/npm/turndown@7.2.5/dist/turndown.js',
+    integrity: 'sha384-HeSizhYqpEWYZr7f0vP+Ux9mam1bC3OSwAq6gkZO6AGz0joM/J4qAqVgjwdgawrf',
   },
   {
     type: 'js',

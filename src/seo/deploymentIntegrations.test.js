@@ -40,16 +40,42 @@ describe('shared deployment integrations', () => {
     for (const relative of ['static.toml', 'netlify.toml']) {
       const config = fs.readFileSync(path.join(root, relative), 'utf8');
       expect(config).not.toContain('NETLIFY_USE_YARN');
-      expect(config).toContain('NODE_VERSION = "22.23.3"');
-      expect(config).toContain('NPM_VERSION = "10.9.9"');
+      // npm is the one bundled with NODE_VERSION, so it follows the tracked Node release.
+      expect(config).not.toContain('NPM_VERSION');
     }
   });
 
-  it('aligns the development container with the pinned production Node runtime', () => {
+  it('keeps every Node runtime on the version Dependabot tracks in the dev container', () => {
     const devcontainer = JSON.parse(
       fs.readFileSync(path.join(root, '.devcontainer/devcontainer.json'), 'utf8'),
     );
-    expect(devcontainer.image).toBe('node:22.23.3');
+    expect(devcontainer.build).toEqual({ dockerfile: 'Dockerfile' });
+    expect(devcontainer).not.toHaveProperty('image');
+    const dockerfile = fs.readFileSync(path.join(root, '.devcontainer/Dockerfile'), 'utf8');
+    const tracked = dockerfile.match(/^FROM node:(\d+\.\d+\.\d+)$/m)?.[1];
+    expect(tracked).toMatch(/^22\./);
+
+    const pinned = [];
+    for (const relative of ['static.toml', 'netlify.toml']) {
+      const config = fs.readFileSync(path.join(root, relative), 'utf8');
+      pinned.push(...[...config.matchAll(/NODE_VERSION = "([^"]+)"/g)].map((m) => [relative, m[1]]));
+    }
+    for (const relative of [
+      '.github/workflows/generated-output-boundary.yml',
+      '.github/workflows/rendered-link-integrity.yml',
+    ]) {
+      const workflow = fs.readFileSync(path.join(root, relative), 'utf8');
+      pinned.push(
+        ...[...workflow.matchAll(/(?:node-version|NODE_VERSION):\s*"?(\d+\.\d+\.\d+)"?/g)].map((m) => [
+          relative,
+          m[1],
+        ]),
+      );
+    }
+    expect(pinned.length).toBeGreaterThanOrEqual(4);
+    for (const [relative, version] of pinned) {
+      expect([relative, version]).toEqual([relative, tracked]);
+    }
   });
 
   it('uses the stable Docusaurus Faster engine within the Netlify memory bound', () => {

@@ -5,14 +5,13 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const expectedResolutions = {
-  '**/@11ty/gray-matter/js-yaml': '4.3.2',
-  '**/@docusaurus/plugin-content-docs/js-yaml': '4.3.2',
-  '**/@docusaurus/utils-validation/js-yaml': '4.3.2',
-  '**/@docusaurus/utils/js-yaml': '4.3.2',
-  '**/cosmiconfig/js-yaml': '4.3.2',
-  '**/gray-matter/js-yaml': '3.15.2',
-  '**/http-proxy-middleware': '2.0.10',
-  '**/joi': '17.13.8',
+  '**/@11ty/gray-matter/js-yaml': '4.3.3',
+  '**/@docusaurus/plugin-content-docs/js-yaml': '4.3.3',
+  '**/@docusaurus/utils-validation/js-yaml': '4.3.3',
+  '**/@docusaurus/utils/js-yaml': '4.3.3',
+  '**/cosmiconfig/js-yaml': '4.3.3',
+  '**/http-proxy-middleware': '2.0.12',
+  '**/joi': '17.13.9',
   '**/nanoid': '3.3.20',
   '**/svgo': '3.3.5',
 };
@@ -38,17 +37,29 @@ const expectedNpmVersionGroups = {
   ],
 };
 
-function getUpdateBlock(dependabot, ecosystem) {
+function getUpdateBlocks(dependabot, ecosystem) {
   const starts = [...dependabot.matchAll(/^[ \t]*-[ \t]*package-ecosystem:[ \t]*([^\s#]+)[ \t]*$/gm)];
-  const matchingBlocks = starts
+  return starts
     .map((match, index) => ({
       ecosystem: match[1],
       contents: dependabot.slice(match.index, starts[index + 1]?.index),
     }))
-    .filter((block) => block.ecosystem === ecosystem);
+    .filter((block) => block.ecosystem === ecosystem)
+    .map((block) => block.contents);
+}
 
-  assert.equal(matchingBlocks.length, 1, `expected one ${ecosystem} Dependabot update block`);
-  return matchingBlocks[0].contents;
+// The first block of an ecosystem is its root block; npm has further blocks for the
+// standalone checker projects under scripts/.
+function getUpdateBlock(dependabot, ecosystem) {
+  const blocks = getUpdateBlocks(dependabot, ecosystem);
+  assert.ok(blocks.length >= 1, `expected a ${ecosystem} Dependabot update block`);
+  return blocks[0];
+}
+
+function getDirectories(dependabot, ecosystem) {
+  return getUpdateBlocks(dependabot, ecosystem).map(
+    (block) => block.match(/^[ \t]*directory:[ \t]*(\S+)[ \t]*$/m)?.[1],
+  );
 }
 
 function assertScopedUpdateBlock(dependabot, ecosystem, directory) {
@@ -154,6 +165,16 @@ test('uses one root Yarn authority', () => {
       ),
     /github-actions must be scoped to \//,
   );
+});
+
+test('tracks every npm project and the Node.js runtime image', () => {
+  const dependabot = fs.readFileSync(path.join(root, '.github/dependabot.yml'), 'utf8');
+  const npmProjects = ['/', '/scripts/link-integrity', '/scripts/dep-impact'];
+  assert.deepEqual(getDirectories(dependabot, 'npm'), npmProjects);
+  for (const project of npmProjects.slice(1)) {
+    assert.equal(fs.existsSync(path.join(root, project, 'package-lock.json')), true, project);
+  }
+  assert.deepEqual(getDirectories(dependabot, 'docker'), ['/.devcontainer']);
 });
 
 test('groups only compatible version updates by validation surface', () => {

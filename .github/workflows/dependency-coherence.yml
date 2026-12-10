@@ -1,0 +1,56 @@
+name: Dependency coherence
+
+# Dependabot tracks some versions in a file that is not their only use: the Node.js
+# image in .devcontainer/Dockerfile (also netlify.toml and the workflows), the Ask Nedi
+# CDN libraries in package.json (also src/components/Nedi/assets.js), and pinned
+# actions. These tests fail when an update changes one place and not the others.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-coherence-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  coherence:
+    name: Dependency coherence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the Node version Netlify builds with
+        id: node
+        run: |
+          version="$(sed -nE 's/.*NODE_VERSION = "([0-9.]+)".*/\1/p' netlify.toml | head -n 1)"
+          test -n "$version" || { echo "::error::NODE_VERSION not found in netlify.toml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: yarn
+
+      - name: Install the locked dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Dependabot coverage and npm authority
+        run: npm run test:dependency-authority
+
+      - name: Node.js runtime and Ask Nedi CDN versions
+        run: npx vitest run src/seo/deploymentIntegrations.test.js src/components/Nedi/assets.test.js
+
+      - name: PostHog plugin baseline
+        run: npm run test:first-touch
+
+      - name: Workflow action pins and the Python hash lock
+        run: python3 -m unittest ingest/test_dependency_policy.py

@@ -1,5 +1,7 @@
 {
-    "image": "node:22.23.3",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
     "extensions":[
 		"DavidAnson.vscode-markdownlint"
 	],

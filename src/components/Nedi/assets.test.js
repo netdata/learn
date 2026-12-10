@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkNediCdnAssets, rewriteNediCdnAssets } from '../../../scripts/nedi-cdn-assets.mjs';
 
 const freshAssets = async () => {
   vi.resetModules();
@@ -239,5 +240,27 @@ describe('Nedi document pathname', () => {
     vi.stubGlobal('window', undefined);
 
     expect(documentPathname('/docs/ask-nedi')).toBe('/docs/ask-nedi');
+  });
+});
+
+// package.json declares these libraries so Dependabot tracks them; the CDN must serve the
+// same release. After a version bump run: node scripts/nedi-cdn-assets.mjs --write
+describe('Nedi CDN assets', () => {
+  it('load the installed release of every tracked library, with its integrity hash', async () => {
+    const { NEDI_ASSETS } = await freshAssets();
+    const cdnAssets = NEDI_ASSETS.filter((asset) => asset.src.startsWith('https://cdn.jsdelivr.net/'));
+    const { assets, drift } = checkNediCdnAssets();
+
+    expect(assets).toHaveLength(cdnAssets.length);
+    expect(drift.map((a) => `${a.pkg}@${a.version} (installed ${a.expected.version})`)).toEqual([]);
+  });
+
+  it('detects a CDN version that differs from the installed package', () => {
+    const { assets } = checkNediCdnAssets();
+    const stale = assets[0];
+    const source = `src: 'https://cdn.jsdelivr.net/npm/${stale.pkg}@0.0.1/${stale.file}',\n    integrity: '${stale.integrity}',`;
+
+    expect(checkNediCdnAssets(source).drift).toHaveLength(1);
+    expect(checkNediCdnAssets(rewriteNediCdnAssets(source)).drift).toEqual([]);
   });
 });
