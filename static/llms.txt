@@ -1,6 +1,6 @@
 # Netdata
 
-> Netdata is a full-stack observability platform: infrastructure, application performance monitoring (OpenTelemetry traces, service maps, RED), digital experience (real user monitoring, synthetic monitoring), network performance monitoring (SNMP, topology, NetFlow/IPFIX/sFlow, traps, BGP), databases, logs and cloud, with AI troubleshooting over all of it.
+> Netdata is a full-stack observability platform with automated, evidence-first root cause analysis: infrastructure, application performance monitoring (OpenTelemetry traces, service maps, RED), digital experience (real user monitoring, synthetic monitoring), network performance monitoring (SNMP, topology, NetFlow/IPFIX/sFlow, traps, BGP), databases, logs and cloud, with an AI SRE that investigates across all of it.
 
 This index lists the Netdata documentation on learn.netdata.cloud in sidebar order. The Complete Product Description describes everything Netdata does in one file, with links to the pages below.
 
