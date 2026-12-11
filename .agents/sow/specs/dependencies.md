@@ -35,7 +35,9 @@ runs in the Netlify post-build gates):
 - Node.js: `.devcontainer/Dockerfile`, `NODE_VERSION` in `netlify.toml` and `static.toml`, and the
   workflows' pinned Node versions are equal; no `NPM_VERSION` is set
   (`src/seo/deploymentIntegrations.test.js`). A Dependabot Node.js update must be completed by
-  changing the other files to the same version.
+  changing the other files to the same version. The Node.js major must be one that the installed
+  `@netdata/site-build-gate` accepts in its `engines` field (22 and 26 since 10.2.0); a new major
+  waits for a gate release that accepts it.
 - Ask Nedi CDN: every jsDelivr URL names the installed version and its `integrity` is the SHA-384
   of the installed file (jsDelivr serves npm package files unchanged). After an update run
   `node scripts/nedi-cdn-assets.mjs --write` (`src/components/Nedi/assets.test.js`).

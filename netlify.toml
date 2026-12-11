@@ -4,7 +4,7 @@
 [build]
   command = "npm run build:netlify"
   publish = "build"
-  environment = { NODE_VERSION = "22.24.0", NODE_OPTIONS = "--max-old-space-size=3072", DOCUSAURUS_SSR_CONCURRENCY = "4"}
+  environment = { NODE_VERSION = "26.14.0", NODE_OPTIONS = "--max-old-space-size=3072", DOCUSAURUS_SSR_CONCURRENCY = "4"}
 
 [[plugins]]
   package = "@netdata/netlify-plugin-indexnow"

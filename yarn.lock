@@ -3258,13 +3258,13 @@
     "@netlify/blobs" "^11.1.4"
     saxes "^6.0.0"
 
-"@netdata/site-build-gate@^10.1.0":
-  version "10.1.0"
-  resolved "https://registry.npmjs.org/@netdata/site-build-gate/-/site-build-gate-10.1.0.tgz#08c5aa479c00652762a86670444c12a72945b372"
-  integrity sha512-MhzcxUyIHXNrP/CPWcRNrYanGMEvM4d77AFQJ6Ax3NyoS8Wh+5UOrtLTRGqGIfbLigqoNJc6/SW4ugAmHCGZJQ==
+"@netdata/site-build-gate@^10.2.0":
+  version "10.2.0"
+  resolved "https://registry.npmjs.org/@netdata/site-build-gate/-/site-build-gate-10.2.0.tgz#e60d7764e0389d9f9f7f0450bf816d2d858a3434"
+  integrity sha512-rsvLDYwReb1iBDTjvUzHGnRNzDgYGzjcULy27MkkR3qhPGszcdNgYoH2Ln9ombEXOfqpA/EtoRcsY8E1nsbGOw==
   dependencies:
     css-tree "^3.2.1"
-    parse5 "^8.0.1"
+    parse5 "^8.1.1"
     saxes "^6.0.0"
 
 "@netlify/blobs@^11.1.4":
@@ -10227,7 +10227,7 @@ parse5-parser-stream@^8.1.1:
   dependencies:
     parse5 "^8.1.1"
 
-parse5@8.1.1, parse5@^8.0.1, parse5@^8.1.0, parse5@^8.1.1:
+parse5@8.1.1, parse5@^8.1.0, parse5@^8.1.1:
   version "8.1.1"
   resolved "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz#d73eb52282024c921e9c5a19b870f53492e631b2"
   integrity sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==

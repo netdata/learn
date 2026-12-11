@@ -67,7 +67,8 @@ Do not use this skill for:
   page itself and redirects to Ask Nedi.
 - The live sitemap writes `&` as `&amp;`; decode it before comparing routes. Paths with a literal
   `&amp;` are real requests from sites that publish escaped links.
-- The repository builds with Node.js 22 and Yarn 1; newer Node versions refuse the gate package.
+- The repository builds with Node.js 26 and Yarn 1; the gate package accepts only the Node.js
+  majors in its `engines` field (22 and 26 since 10.2.0).
 
 ## Best Practices
 
@@ -115,7 +116,7 @@ Do not use this skill for:
 
 Before claiming done:
 
-- `npm run build:netlify` with Node.js 22: the redirect graph, rendered-link and site gates pass.
+- `npm run build:netlify` with Node.js 26: the redirect graph, rendered-link and site gates pass.
 - The required same-site job follows redirects to their final page (SOW-0003): run
   `node scripts/link-integrity/check.mjs inventory --build-dir build --redirects netlify.toml
   --policy config/link-integrity.json --output <file>` and then `... same-site --inventory <file>`
