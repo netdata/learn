@@ -201,10 +201,19 @@ jobs:
           test -n "$merge_base"
           git switch --detach "$merge_base"
 
+      # Build the merge base with the Node.js version it declares: its locked packages may refuse
+      # the pull request's version (a Node.js major update changes both).
+      - name: Read the merge base's Node.js version
+        id: base-node
+        run: |
+          version="$(sed -nE 's/.*NODE_VERSION = "([0-9.]+)".*/\1/p' netlify.toml | head -n 1)"
+          test -n "$version" || { echo "::error::NODE_VERSION not found in the merge base's netlify.toml"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ steps.base-node.outputs.version }}
           cache: yarn
 
       - name: Install the isolated checker
