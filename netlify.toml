@@ -17340,8 +17340,4 @@
   from="/docs/collecting-metrics/collectors/synthetic-testing/ioping-go"
   to="/docs/collecting-metrics/collectors/synthetic-testing/ioping"
 
-[[redirects]]
-  from="/docs/dashboards-and-charts/tabs/anomalies"
-  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
-
 # section: dynamic << END
