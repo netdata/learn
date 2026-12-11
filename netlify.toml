@@ -1052,7 +1052,7 @@
 
 [[redirects]]
   from="/docs/nightly/operations/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/nightly/setup/configure-machine-learning-ml-powered-anomaly-detection"
@@ -1108,7 +1108,7 @@
 
 [[redirects]]
   from="/guides/mo"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/guides/troubleshoot/troubleshooting-agent-with-cloud-connection"
@@ -10694,7 +10694,7 @@
 
 [[redirects]]
   from="/docs/dashboards-and-charts/anomaly-advisor-tab"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/dashboards-and-charts/alerts-tab"
@@ -15794,7 +15794,7 @@
 
 [[redirects]]
   from="/guides/monitor/visualize-monitor-anomalies"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/guides/python-collector"
@@ -15814,7 +15814,7 @@
 
 [[redirects]]
   from="/docs/cloud/insights/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/cloud/visualize/interact-new-charts"
@@ -15962,7 +15962,7 @@
 
 [[redirects]]
   from="/docs/troubleshooting-and-machine-learning/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/installation/package-maintainers/netdata-contrib"
@@ -16202,7 +16202,7 @@
 
 [[redirects]]
   from="/docs/machine-learning-and-assisted-troubleshooting/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/install-the-netdata-agent/build-the-netdata-agent-yourself/netdata-contrib"
@@ -16474,7 +16474,7 @@
 
 [[redirects]]
   from="/docs/ml-and-troubleshooting/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/ml-and-troubleshooting/ai-powered-troubleshooting-assistant"
@@ -17339,5 +17339,9 @@
 [[redirects]]
   from="/docs/collecting-metrics/collectors/synthetic-testing/ioping-go"
   to="/docs/collecting-metrics/collectors/synthetic-testing/ioping"
+
+[[redirects]]
+  from="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 # section: dynamic << END
