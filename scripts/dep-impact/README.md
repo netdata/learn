@@ -15,7 +15,7 @@ Everything is compared **A against B**. An error that already exists today shows
 
 ## Requirements
 
-- Node 22, Yarn 1.22, git, curl
+- Node 26, Yarn 1.22, git, curl
 - `gh` (GitHub CLI, logged in) for `pr` mode
 - About 6 GB of free RAM per build, 8 GB or more with `--parallel`
 - Disk space for two worktrees with `node_modules` and `build/` (several GB), outside the repo by default
