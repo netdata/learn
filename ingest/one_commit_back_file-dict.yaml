@@ -586,6 +586,8 @@
   learn_path: /docs/netdata-agent/agent-cli
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/COLLECTORS.md
   learn_path: /docs/welcome-to-netdata/monitor-anything
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/HIGH-AVAILABILITY.md
+  learn_path: /docs/collecting-metrics/high-availability-data-collection
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/README.md
   learn_path: /docs/collecting-metrics
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/REFERENCE.md
@@ -3828,6 +3830,8 @@
   learn_path: /docs/collecting-metrics/service-discovery/discoverer/snmp
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/docs/how-to-write-a-collector.md
   learn_path: /docs/developer-and-contributor-corner/external-plugins/go.d.plugin/how-to-write-a-netdata-collector-in-go
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/ha/collector/group/README.md
+  learn_path: /docs/collecting-metrics/collectors/applications/high-availability-group
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/ibm.d/modules/as400/README.md
   learn_path: /docs/collecting-metrics/collectors/operating-systems/ibm-i-as-400
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/ibm.d/modules/db2/README.md

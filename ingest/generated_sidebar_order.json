@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "source": "netdata/docs/.map/map.yaml",
-  "source_sha256": "4e8d1aaae20fe6c6a92daffa8787cc66d3af4a84c7fa1dc66d3a6f28e78f1963",
-  "source_corpus_sha256": "77ba497d3821328c52c3d3c586941244d5b141380e5b61fb59ef5990903095c2",
+  "source_sha256": "f69666d696dc70636e77f36d80d6d7cf68b0874fb7cd5b5638e88286940c75e6",
+  "source_corpus_sha256": "4e8a6c39293e93b61059535bcfe8ba14d2542ec9ee61933991c3c3d66597761d",
   "order": [
     {
       "parent_path": "Alerts & Notifications",
@@ -91,28 +91,33 @@
     },
     {
       "parent_path": "Collecting Metrics",
-      "child_name": "Chart Template Format",
+      "child_name": "High Availability Data Collection",
       "position": 60
     },
     {
       "parent_path": "Collecting Metrics",
-      "child_name": "AWS CloudWatch Profile Format",
+      "child_name": "Chart Template Format",
       "position": 70
     },
     {
       "parent_path": "Collecting Metrics",
-      "child_name": "Prometheus Profile Format",
+      "child_name": "AWS CloudWatch Profile Format",
       "position": 80
     },
     {
       "parent_path": "Collecting Metrics",
-      "child_name": "Prometheus Metric Relabeling",
+      "child_name": "Prometheus Profile Format",
       "position": 90
     },
     {
       "parent_path": "Collecting Metrics",
-      "child_name": "Ceph",
+      "child_name": "Prometheus Metric Relabeling",
       "position": 100
+    },
+    {
+      "parent_path": "Collecting Metrics",
+      "child_name": "Ceph",
+      "position": 110
     },
     {
       "parent_path": "Dashboards and Charts",
@@ -1830,5 +1835,5 @@
       "position": 190
     }
   ],
-  "full_ingest_identity_sha256": "e58cec6cf5c1998d635d911157ef433287ead49c89a7df8cc59f7810232eaabb"
+  "full_ingest_identity_sha256": "4f6c3a759d12c396098e9cdacb0c54f4939d314d468f3425b3990318e33d6133"
 }
