@@ -1806,7 +1806,7 @@
 
 [[redirects]]
   from="/docs/agent/backends/aws_kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/backends/mongodb"
@@ -2673,7 +2673,7 @@
 
 [[redirects]]
   from="/docs/agent/exporting-metrics/connectors/aws-kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/exporting-metrics/connectors/graphite"
@@ -3986,7 +3986,7 @@
 
 [[redirects]]
   from="/docs/agent/exporting/aws_kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/exporting/graphite"
@@ -4014,7 +4014,7 @@
 
 [[redirects]]
   from="/docs/agent/exporting/pubsub"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/health"
@@ -5422,7 +5422,7 @@
 
 [[redirects]]
   from="/docs/exporting-data/google-cloud-pub-sub-service"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting-data/exporting-reference"
@@ -5434,7 +5434,7 @@
 
 [[redirects]]
   from="/docs/exporting-data/aws-kinesis-data-streams"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/deployment-in-production/streaming-and-replication/database-modes-for-parent-child-setups"
@@ -6446,7 +6446,7 @@
 
 [[redirects]]
   from="/docs/exporting-data-to-other-systems/google-cloud-pub-sub-service"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting-data-to-other-systems/exporting-reference"
@@ -6458,7 +6458,7 @@
 
 [[redirects]]
   from="/docs/exporting-data-to-other-systems/aws-kinesis-data-streams"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/contributing-to-netdata/security-policy"
@@ -6870,11 +6870,11 @@
 
 [[redirects]]
   from="/docs/exporting/google-cloud-pub-sub-service"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting/aws-kinesis-data-streams"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/data-collection/web-servers-and-web-proxies/web-logs/squid"
@@ -7966,7 +7966,7 @@
 
 [[redirects]]
   from="/docs/exporting/google-cloud-pub-sub"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting/google-bigquery"
@@ -8018,7 +8018,7 @@
 
 [[redirects]]
   from="/docs/exporting/aws-kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting/appoptics"
@@ -10882,7 +10882,7 @@
 
 [[redirects]]
   from="/docs/exporting-metrics/google-cloud-pub-sub"
-  to="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting-metrics/google-bigquery"
@@ -10926,7 +10926,7 @@
 
 [[redirects]]
   from="/docs/exporting-metrics/aws-kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/exporting-metrics/appoptics"

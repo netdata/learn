@@ -1805,7 +1805,7 @@
 
 [[redirects]]
   from="/docs/agent/backends/aws_kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/backends/mongodb"
@@ -2672,7 +2672,7 @@
 
 [[redirects]]
   from="/docs/agent/exporting-metrics/connectors/aws-kinesis"
-  to="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
 
 [[redirects]]
   from="/docs/agent/exporting-metrics/connectors/graphite"
