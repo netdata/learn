@@ -41,6 +41,8 @@ runs in the Netlify post-build gates):
   `node scripts/nedi-cdn-assets.mjs --write` (`src/components/Nedi/assets.test.js`).
 - Dependabot configuration covers every npm project and the Node.js image; the `resolutions`
   values are exact (`tests/dependency_authority.test.js`).
+- `.yarnrc` pins Yarn's registry to `https://registry.npmjs.org/` so upgrades, including
+  Dependabot's, write npmjs URLs to `yarn.lock`.
 - Every workflow action is pinned to a full commit with its release comment
   (`ingest/test_dependency_policy.py`).
 
