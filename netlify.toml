@@ -1770,11 +1770,11 @@
 
 [[redirects]]
   from="/docs/%20collecting-metrics/docker-containers"
-  to="/docs/collecting-metrics/collectors/containers-and-vms/docker-containers"
+  to="https://www.netdata.cloud/integrations/data-collection/containers-and-vms/docker-containers/"
 
 [[redirects]]
   from="/docs/%20collecting-metrics/monitoring-virtual-machines-and-containers/proxmox-ve"
-  to="/docs/collecting-metrics/collectors/containers-and-vms/proxmox-ve"
+  to="https://www.netdata.cloud/integrations/data-collection/containers-and-vms/proxmox-ve/"
 
 [[redirects]]
   from="/docs/agent/collectors/go.d.plugin/pkg/matcher"
@@ -1806,7 +1806,7 @@
 
 [[redirects]]
   from="/docs/agent/backends/aws_kinesis"
-  to="/docs/exporting-metrics/exporting-reference"
+  to="https://www.netdata.cloud/integrations/exporters/aws-kinesis/"
 
 [[redirects]]
   from="/docs/agent/backends/mongodb"
@@ -1814,7 +1814,7 @@
 
 [[redirects]]
   from="/docs/agent/backends/timescale"
-  to="/docs/exporting-metrics/connectors/timescaledb"
+  to="https://www.netdata.cloud/integrations/exporters/timescaledb/"
 
 [[redirects]]
   from="/docs/agent/collectors/charts.d.plugin/example"
