@@ -85,7 +85,7 @@
 		"autoprefixer": "^10.7.1",
 		"happy-dom": "^21.0.4",
 		"jsdom": "^31.0.1",
-		"markdown-it": "^15.0.3",
+		"markdown-it": "^15.1.1",
 		"postcss-loader": "^8.2.2",
 		"postcss-preset-env": "^11.6.3",
 		"swagger-ui-dist": "5.36.0",
