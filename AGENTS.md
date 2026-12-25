@@ -272,13 +272,13 @@ and its failure modes are known (decision recorded in
   Trigger: mandatory before adding, changing or removing redirect rules (`static.toml`,
   `netlify.toml`, `config/redirect-policy.json`, `scripts/verify-redirect-graph.js`).
   Enforces: exact rules over wildcards, mirrored static sections, rendered one-hop targets, the
-  Node.js 22 build gates and a deploy-preview check of every new rule.
+  Node.js 26 build gates and a deploy-preview check of every new rule.
 
 Output/reference skills: none.
 
 ### Project-specific commands
 
-- Node.js 22 (the version Netlify builds with, `netlify.toml` `NODE_VERSION`); dependencies through
+- Node.js 26 (the version Netlify builds with, `netlify.toml` `NODE_VERSION`); dependencies through
   Yarn 1 with the committed `yarn.lock`: `yarn install --frozen-lockfile`.
 - Production build with every post-build gate: `npm run build:netlify` (git history check,
   Docusaurus build, `scripts/run-post-build-gates.mjs`, non-production headers).
@@ -347,7 +347,7 @@ Netlify build or deployment responsible for merge eligibility:
 
 #### Static build gate contract
 
-- Learn installs the SEO-owned Node.js 22 gate as the published npm package
+- Learn installs the SEO-owned gate (Node.js 22 or 26) as the published npm package
   `@netdata/site-build-gate` and runs it locally after Docusaurus. Its major version is the
   ruleset version and must match `config/site-build-gate-baseline.json`. CI and deployment do not
   fetch or execute the SEO repository.

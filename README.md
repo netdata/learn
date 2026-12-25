@@ -33,11 +33,11 @@ Please also look at the [style guide](https://github.com/netdata/netdata/blob/ma
     cd learn
     ```
 
-2. Install Node.js 22.24.0, the version pinned by the Netlify build. With `nvm`:
+2. Install Node.js 26.14.0, the version pinned by the Netlify build. With `nvm`:
 
     ```bash
-    nvm install 22.24.0
-    nvm use 22.24.0
+    nvm install 26.14.0
+    nvm use 26.14.0
     ```
 
 3. Install Yarn Classic 1.22.22 and the locked dependencies. Netlify selects Yarn because

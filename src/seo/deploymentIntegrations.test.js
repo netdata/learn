@@ -53,7 +53,12 @@ describe('shared deployment integrations', () => {
     expect(devcontainer).not.toHaveProperty('image');
     const dockerfile = fs.readFileSync(path.join(root, '.devcontainer/Dockerfile'), 'utf8');
     const tracked = dockerfile.match(/^FROM node:(\d+\.\d+\.\d+)$/m)?.[1];
-    expect(tracked).toMatch(/^22\./);
+    // The build gate refuses Node majors outside its engines field (for example "22.x || 26.x").
+    const gate = JSON.parse(
+      fs.readFileSync(path.join(root, 'node_modules/@netdata/site-build-gate/package.json'), 'utf8'),
+    );
+    const gateMajors = gate.engines.node.split('||').map((range) => Number.parseInt(range.trim(), 10));
+    expect(gateMajors).toContain(Number.parseInt(tracked, 10));
 
     const pinned = [];
     for (const relative of ['static.toml', 'netlify.toml']) {
