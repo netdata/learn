@@ -1051,7 +1051,7 @@
 
 [[redirects]]
   from="/docs/nightly/operations/anomaly-advisor"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/docs/nightly/setup/configure-machine-learning-ml-powered-anomaly-detection"
@@ -1107,7 +1107,7 @@
 
 [[redirects]]
   from="/guides/mo"
-  to="/docs/dashboards-and-charts/tabs/anomalies"
+  to="/docs/netdata-ai/troubleshooting/anomaly-advisor"
 
 [[redirects]]
   from="/guides/troubleshoot/troubleshooting-agent-with-cloud-connection"
