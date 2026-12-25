@@ -73,7 +73,7 @@
 		"@docusaurus/faster": "3.10.2",
 		"@guyplusplus/turndown-plugin-gfm": "^1.0.7",
 		"@netdata/netlify-plugin-indexnow": "^1.0.0",
-		"@netdata/site-build-gate": "^10.1.0",
+		"@netdata/site-build-gate": "^10.2.0",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/jest-dom": "^8.0.0",
