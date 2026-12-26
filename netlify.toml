@@ -17340,4 +17340,12 @@
   from="/docs/collecting-metrics/collectors/synthetic-testing/ioping-go"
   to="/docs/collecting-metrics/collectors/synthetic-testing/ioping"
 
+[[redirects]]
+  from="/docs/exporting-metrics/connectors/aws-kinesis"
+  to="/docs/exporting-metrics/exporting-reference"
+
+[[redirects]]
+  from="/docs/exporting-metrics/connectors/google-cloud-pub-sub"
+  to="/docs/exporting-metrics/exporting-reference"
+
 # section: dynamic << END
