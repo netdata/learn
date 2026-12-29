@@ -55,7 +55,7 @@
 		"dotenv": "^18.0.10",
 		"mermaid": "^12.4.1",
 		"parse5": "8.1.1",
-		"postcss": "^8.5.34",
+		"postcss": "^8.5.35",
 		"postcss-import": "^17.0.1",
 		"postcss-nesting": "^14.0.2",
 		"posthog-docusaurus": "^2.0.5",
