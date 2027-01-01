@@ -49,7 +49,7 @@ Unknowns:
 Sources checked:
 
 - `AGENTS.md`, `scripts/run-post-build-gates.mjs`, `config/site-build-gate-baseline.json`, `tests/site_build_gate.test.js`, `src/seo/deploymentIntegrations.test.js`, `src/seo/postBuildGates.test.js`.
-- `netdata/seo`: `vendor/site-build-gate/site_build_gate.mjs`, `.agents/sow/specs/site-build-gate.md`.
+- `netdata-labs/seo @ 3714dead0588`: `vendor/site-build-gate/site_build_gate.mjs`, `.agents/sow/specs/site-build-gate.md`.
 - Netlify deploy log `6b3794f825a4750a38d7ee32` for Learn PR `#3258` (`2aa8b1a07c`).
 
 Current state:
@@ -70,9 +70,9 @@ Problem / root-cause model:
 
 Evidence reviewed:
 
-- `netdata/learn @ d4d7b4da0`: `scripts/run-post-build-gates.mjs:16-36`, `config/site-build-gate-baseline.json`, `tests/site_build_gate.test.js`, `src/seo/deploymentIntegrations.test.js`, `src/seo/postBuildGates.test.js`, `AGENTS.md:349-358`.
-- `netdata/netdata @ 6f4a48eb8c`: commit `67792bea28` (`#25690`) modifying `src/go/plugin/go.d/collector/snmp/profile-format.md`.
-- `netdata/seo`: `vendor/site-build-gate/site_build_gate.mjs:872-876,916,1017-1026` confirming repeatable segment-safe `--integration-route-prefix`.
+- `netdata/learn @ d4d7b4da09d2`: `scripts/run-post-build-gates.mjs:16-36`, `config/site-build-gate-baseline.json`, `tests/site_build_gate.test.js`, `src/seo/deploymentIntegrations.test.js`, `src/seo/postBuildGates.test.js`, `AGENTS.md:349-358`.
+- `netdata/netdata @ 6f4a48eb8c41`: commit `67792bea28` (`#25690`) modifying `src/go/plugin/go.d/collector/snmp/profile-format.md`.
+- `netdata-labs/seo @ 3714dead0588`: `vendor/site-build-gate/site_build_gate.mjs:872-876,916,1017-1026` confirming repeatable segment-safe `--integration-route-prefix`.
 - Netlify deploy `6b3794f825a4750a38d7ee32` build log confirming `heavy-page` on `snmp-profile-format` (`519074` bytes) was the sole failure on PR `#3258`.
 
 Affected contracts and surfaces:
@@ -120,8 +120,9 @@ Artifact impact plan:
 
 Open-source reference evidence:
 
-- `netdata/learn @ d4d7b4da0`: `scripts/run-post-build-gates.mjs`, `config/site-build-gate-baseline.json`, `tests/site_build_gate.test.js`, `src/seo/deploymentIntegrations.test.js`, `src/seo/postBuildGates.test.js`, `AGENTS.md`.
-- `netdata/netdata @ 6f4a48eb8c`: `src/go/plugin/go.d/collector/snmp/profile-format.md`.
+- `netdata/learn @ d4d7b4da09d2`: `scripts/run-post-build-gates.mjs`, `config/site-build-gate-baseline.json`, `tests/site_build_gate.test.js`, `src/seo/deploymentIntegrations.test.js`, `src/seo/postBuildGates.test.js`, `AGENTS.md`.
+- `netdata/netdata @ 6f4a48eb8c41`: `src/go/plugin/go.d/collector/snmp/profile-format.md`.
+- `netdata-labs/seo @ 3714dead0588`: `vendor/site-build-gate/site_build_gate.mjs`, `.agents/sow/specs/site-build-gate.md`.
 
 Open decisions:
 
