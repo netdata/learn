@@ -28,6 +28,8 @@ describe('shared deployment integrations', () => {
       'config/site-build-gate-baseline.json',
       '--integration-route-prefix',
       '/docs/collecting-metrics/collectors',
+      '--integration-route-prefix',
+      '/docs/network-performance-monitoring/device-metrics/configuration/snmp-profile-format',
       '--format',
       'json',
     ]);
