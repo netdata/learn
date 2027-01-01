@@ -598,6 +598,8 @@
   learn_path: /docs/collecting-metrics/service-discovery
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/apps.plugin/integrations/applications.md
   learn_path: /docs/collecting-metrics/collectors/operating-systems/applications
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/apps.plugin/integrations/java_virtual_machine.md
+  learn_path: /docs/collecting-metrics/collectors/applications/java-virtual-machine
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/apps.plugin/integrations/user_groups.md
   learn_path: /docs/collecting-metrics/collectors/operating-systems/user-groups
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/apps.plugin/integrations/users.md
@@ -930,6 +932,8 @@
   learn_path: /docs/collecting-metrics/collectors/operating-systems/system-statistics-windows-plugin
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/system_thermal_zone.md
   learn_path: /docs/collecting-metrics/collectors/hardware-and-sensors/system-thermal-zone
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/system_uptime_win.md
+  learn_path: /docs/collecting-metrics/collectors/operating-systems/system-uptime-win
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/terminal_services_sessions.md
   learn_path: /docs/collecting-metrics/collectors/operating-systems/terminal-services-sessions
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/collectors/windows.plugin/integrations/windows_printers.md
@@ -994,8 +998,6 @@
   learn_path: /docs/developer-and-contributor-corner/database-engine
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/README.md
   learn_path: /docs/exporting-metrics/exporting-reference
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/aws_kinesis/README.md
-  learn_path: /docs/exporting-metrics/connectors/aws-kinesis
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/graphite/README.md
   learn_path: /docs/exporting-metrics/connectors/graphite
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/graphite/integrations/blueflood.md
@@ -1062,8 +1064,6 @@
   learn_path: /docs/exporting-metrics/connectors/wavefront
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/prometheus/remote_write/README.md
   learn_path: /docs/exporting-metrics/connectors/prometheus-remote-write
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/exporting/pubsub/README.md
-  learn_path: /docs/exporting-metrics/connectors/google-cloud-pub-sub
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/pkg/relabel/README.md
   learn_path: /docs/collecting-metrics/prometheus-metric-relabeling
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/agent/secrets/secretstore/backends/aws/README.md
@@ -1186,6 +1186,8 @@
   learn_path: /docs/collecting-metrics/collectors/cloud-and-devops/azure-vpn-gateway
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/beanstalk/README.md
   learn_path: /docs/collecting-metrics/collectors/databases/beanstalk
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/bind/README.md
+  learn_path: /docs/collecting-metrics/collectors/networking/bind-9
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/boinc/README.md
   learn_path: /docs/collecting-metrics/collectors/applications/boinc
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/cassandra/README.md
@@ -1744,8 +1746,8 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/3com-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/3par_data_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/3par-data-snmp-traps
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/4rf_communications_ltd_snmp_traps.md
-  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/4rf-communications-ltd-snmp-traps
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/4rf_snmp_traps.md
+  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/4rf-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/a10.md
   learn_path: /docs/network-performance-monitoring/device-metrics/integrations/a10
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/a10_networks_previously_raksha_networks_inc_snmp_traps.md
@@ -2442,8 +2444,6 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/endrun-technologies-llc-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/engenio_information_technologies_inc_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/engenio-information-technologies-inc-snmp-traps
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/enlogic_systems_llc_snmp_traps.md
-  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/enlogic-systems-llc-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/enterasys_networks_inc_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/enterasys-networks-inc-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/enterasys_networks_snmp_traps.md
@@ -2782,8 +2782,6 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/kentix-gmbh-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/kentrox_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/kentrox-snmp-traps
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/kevin_ether_boulain_snmp_traps.md
-  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/kevin-ether-boulain-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/knuerr_ag_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/knuerr-ag-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/kyocera_corporation_snmp_traps.md
@@ -3066,6 +3064,8 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/nsi-software-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/nutanix_inc_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/nutanix-inc-snmp-traps
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/nvent_electric_plc_snmp_traps.md
+  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/nvent-electric-plc-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/nvidia.md
   learn_path: /docs/network-performance-monitoring/device-metrics/integrations/nvidia
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/nvidia_bgp.md
@@ -3474,6 +3474,8 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/stulz-gmbh-klimatechnik-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/sub10_systems_ltd_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/sub10-systems-ltd-snmp-traps
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/sun_microsystems_snmp_traps.md
+  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/sun-microsystems-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/super_micro_computer_inc_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/super-micro-computer-inc-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/swapcom_snmp_traps.md
@@ -3700,8 +3702,8 @@
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/westek-technology-ltd-john-tucker-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/westell_inc_formerly_kentrox_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/westell-inc-formerly-kentrox-snmp-traps
-- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/westermo_teleindustri_ab_snmp_traps.md
-  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/westermo-teleindustri-ab-snmp-traps
+- custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/westermo_network_technologies_ab_snmp_traps.md
+  learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/westermo-network-technologies-ab-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/western_digital_corporation_snmp_traps.md
   learn_path: /docs/network-performance-monitoring/snmp-traps/integrations/western-digital-corporation-snmp-traps
 - custom_edit_url: https://github.com/netdata/netdata/edit/master/src/go/plugin/go.d/collector/snmp/npm-catalog/integrations/western_digital_mycloud_ex2_ultra.md
