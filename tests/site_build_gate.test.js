@@ -35,6 +35,7 @@ test('every Netlify context runs the installed gate after Docusaurus', async () 
     '--site-origin', 'https://learn.netdata.cloud',
     '--baseline', 'config/site-build-gate-baseline.json',
     '--integration-route-prefix', '/docs/collecting-metrics/collectors',
+    '--integration-route-prefix', '/docs/network-performance-monitoring/device-metrics/configuration/snmp-profile-format',
     '--format', 'json',
   ]);
   assert.ok(command.indexOf(build) < command.indexOf(gateRunner));
@@ -70,6 +71,54 @@ test('the installed gate fails closed on a rendered defect without changing outp
   for (const [name, bytes] of before) {
     assert.deepEqual(fs.readFileSync(path.join(build, name)), bytes);
   }
+});
+
+test('snmp-profile-format is excluded from heavy-page regardless of size while keeping non-weight rules', (t) => {
+  const build = fs.mkdtempSync(path.join(os.tmpdir(), 'learn-site-gate-'));
+  t.after(() => fs.rmSync(build, {recursive: true, force: true}));
+  const route = '/docs/network-performance-monitoring/device-metrics/configuration/snmp-profile-format';
+  const targetDir = path.join(build, ...route.slice(1).split('/'));
+  fs.mkdirSync(targetDir, {recursive: true});
+  const sitemap = '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    `<url><loc>https://learn.netdata.cloud${route}</loc></url></urlset>`;
+  const padding = 'x'.repeat(550_000);
+  fs.writeFileSync(path.join(build, 'sitemap.xml'), sitemap);
+  fs.writeFileSync(
+    path.join(targetDir, 'index.html'),
+    `<!doctype html><html><head><title>SNMP Profile Format | Learn Netdata</title><meta name="description" content="SNMP profile reference."></head><body><h1>SNMP Profile Format</h1><pre>${padding}</pre></body></html>`,
+  );
+
+  const ok = spawnSync(process.execPath, [
+    gate,
+    '--build-dir', build,
+    '--site-origin', 'https://learn.netdata.cloud',
+    '--baseline', path.join(root, 'config', 'site-build-gate-baseline.json'),
+    '--integration-route-prefix', '/docs/collecting-metrics/collectors',
+    '--integration-route-prefix', route,
+    '--format', 'json',
+  ], {encoding: 'utf8'});
+  assert.equal(ok.status, 0, ok.stderr || ok.stdout);
+  const okReport = JSON.parse(ok.stdout);
+  assert.deepEqual(okReport.regressions, []);
+  assert.deepEqual(okReport.findings, []);
+
+  // Non-weight rules still fail closed on the excluded route.
+  fs.writeFileSync(
+    path.join(targetDir, 'index.html'),
+    `<!doctype html><html><head><meta name="description" content="SNMP profile reference."></head><body><h1>SNMP Profile Format</h1><pre>${padding}</pre></body></html>`,
+  );
+  const fail = spawnSync(process.execPath, [
+    gate,
+    '--build-dir', build,
+    '--site-origin', 'https://learn.netdata.cloud',
+    '--baseline', path.join(root, 'config', 'site-build-gate-baseline.json'),
+    '--integration-route-prefix', '/docs/collecting-metrics/collectors',
+    '--integration-route-prefix', route,
+    '--format', 'json',
+  ], {encoding: 'utf8'});
+  assert.equal(fail.status, 1, fail.stderr || fail.stdout);
+  const failReport = JSON.parse(fail.stdout);
+  assert.deepEqual(failReport.regressions.map((finding) => finding.rule), ['missing-title']);
 });
 
 test('the installed gate reports malformed build input as a contract error', (t) => {

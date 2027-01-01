@@ -351,9 +351,11 @@ Netlify build or deployment responsible for merge eligibility:
   `@netdata/site-build-gate` and runs it locally after Docusaurus. Its major version is the
   ruleset version and must match `config/site-build-gate-baseline.json`. CI and deployment do not
   fetch or execute the SEO repository.
-- Learn declares `/docs/collecting-metrics/collectors` as its segment-safe integration route
-  prefix. The generic page-weight diagnostic excludes that route family; integration pages remain
-  subject to every non-weight rule, so this is not a whole-page validation bypass.
+- Learn declares `/docs/collecting-metrics/collectors` and
+  `/docs/network-performance-monitoring/device-metrics/configuration/snmp-profile-format` as
+  segment-safe integration route prefixes. The generic page-weight diagnostic excludes those
+  routes; they remain subject to every non-weight rule, so this is not a whole-page validation
+  bypass.
 - `config/site-build-gate-baseline.json` contains only exact, reasoned current findings. Never add
   or widen an entry to make a build pass without an explicit policy decision.
 
